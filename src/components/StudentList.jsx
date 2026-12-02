@@ -361,65 +361,65 @@ const IDCardModal = ({ student, onClose }) => {
   const dept = student.department?.name || 'N/A';
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden max-h-[92dvh] flex flex-col">
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <CreditCard size={18} className="text-blue-600" />
-            <h2 className="text-base font-bold text-slate-800">Student ID Card Preview</h2>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-100 flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <CreditCard size={18} className="text-blue-600 flex-shrink-0" />
+            <h2 className="text-sm sm:text-base font-bold text-slate-800 truncate">Student ID Card Preview</h2>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <button onClick={onClose} className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition flex-shrink-0">
             <X size={18} />
           </button>
         </div>
 
-        {/* Card Preview — matches PDF layout exactly */}
-        <div className="p-6">
+        {/* Card Preview — matches PDF layout cleanly on mobile & desktop */}
+        <div className="p-4 sm:p-6 overflow-y-auto">
           <div className="rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-white">
 
             {/* Top header bar */}
-            <div className="bg-blue-700 px-5 py-3 relative overflow-hidden">
+            <div className="bg-blue-700 px-4 sm:px-5 py-3 relative overflow-hidden">
               <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-400 opacity-60" />
               <p className="text-white font-bold text-sm tracking-wide text-center">CAMPUS FLOW</p>
               <p className="text-blue-200 text-[10px] text-center mt-0.5">Official Student Identity Card</p>
             </div>
 
             {/* Card body — photo left, info right */}
-            <div className="flex gap-0">
+            <div className="flex flex-col xs:flex-row sm:flex-row gap-0">
               {/* Photo column */}
-              <div className="flex-shrink-0 w-28 bg-slate-50 border-r border-slate-100 flex flex-col items-center justify-start pt-4 pb-3 px-3">
-                <div className="w-20 h-24 rounded-lg overflow-hidden border-2 border-slate-200 shadow-sm bg-blue-50 flex items-center justify-center">
+              <div className="flex-shrink-0 sm:w-28 bg-slate-50 sm:border-r border-b sm:border-b-0 border-slate-100 flex flex-row sm:flex-col items-center justify-center sm:justify-start gap-3 sm:gap-0 pt-3 sm:pt-4 pb-3 px-4 sm:px-3">
+                <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 border-slate-200 shadow-sm bg-blue-50 flex items-center justify-center flex-shrink-0">
                   {student.profilePicture ? (
                     <img src={student.profilePicture} alt={student.name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-blue-700 font-bold text-3xl">
+                    <span className="text-blue-700 font-bold text-2xl sm:text-3xl">
                       {(student.name || 'S').charAt(0).toUpperCase()}
                     </span>
                   )}
                 </div>
-                {/* Dept badge below photo */}
-                <div className="mt-2 bg-blue-700 text-white text-[9px] font-bold px-2 py-0.5 rounded-full text-center w-full truncate">
+                {/* Dept badge */}
+                <div className="sm:mt-2 bg-blue-700 text-white text-[10px] sm:text-[9px] font-bold px-3 sm:px-2 py-1 sm:py-0.5 rounded-full text-center sm:w-full truncate max-w-[140px]">
                   {dept}
                 </div>
               </div>
 
               {/* Info column */}
-              <div className="flex-1 px-4 pt-3 pb-2 flex flex-col justify-between min-h-[140px]">
+              <div className="flex-1 min-w-0 px-4 pt-3 pb-3 flex flex-col justify-between">
                 <div>
                   {/* Name + enrollment */}
-                  <p className="font-bold text-slate-900 text-base leading-tight truncate">{student.name || 'N/A'}</p>
-                  <div className="flex items-center gap-2 mt-0.5 mb-2">
+                  <p className="font-bold text-slate-900 text-base leading-tight break-words">{student.name || 'N/A'}</p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 mb-2">
                     <span className="text-[10px] text-slate-400">Enrollment No.</span>
-                    <span className="text-[10px] font-bold text-slate-700 font-mono">{student.enrollmentNum || 'N/A'}</span>
+                    <span className="text-[11px] font-bold text-slate-700 font-mono break-all">{student.enrollmentNum || 'N/A'}</span>
                   </div>
 
                   {/* Divider */}
-                  <div className="border-t border-slate-100 mb-2" />
+                  <div className="border-t border-slate-100 mb-2.5" />
 
                   {/* Info grid — 2 columns */}
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                  <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4 gap-y-2">
                     {[
                       { label: 'Semester',    value: student.semesterID?.semesterName },
                       { label: 'Batch',       value: student.batch },
@@ -428,9 +428,9 @@ const IDCardModal = ({ student, onClose }) => {
                       { label: 'Contact',     value: student.contactNumber },
                       { label: 'Category',    value: student.category },
                     ].map(({ label, value }) => (
-                      <div key={label}>
+                      <div key={label} className="min-w-0">
                         <p className="text-[9px] text-slate-400 leading-none">{label}</p>
-                        <p className="text-[10px] font-semibold text-slate-800 leading-tight truncate">{value || 'N/A'}</p>
+                        <p className="text-[11px] font-semibold text-slate-800 leading-tight mt-0.5 truncate">{value || 'N/A'}</p>
                       </div>
                     ))}
                   </div>
@@ -439,14 +439,14 @@ const IDCardModal = ({ student, onClose }) => {
             </div>
 
             {/* Footer strip */}
-            <div className="bg-slate-50 border-t border-slate-100 px-4 py-2 flex items-center justify-between">
-              <div>
-                <p className="text-[9px] text-slate-400">
+            <div className="bg-slate-50 border-t border-slate-100 px-4 py-2 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[9px] text-slate-400 truncate">
                   Issued: {yr} · Academic Year {yr}-{(yr + 1).toString().slice(-2)}
                 </p>
                 <p className="text-[8px] text-slate-300">Campus Flow · Official Document</p>
               </div>
-              <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full ${
+              <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${
                 student.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'
               }`}>
                 {student.isActive ? 'ACTIVE' : 'INACTIVE'}
@@ -456,7 +456,7 @@ const IDCardModal = ({ student, onClose }) => {
         </div>
 
         {/* Action buttons */}
-        <div className="px-6 pb-6 flex gap-3">
+        <div className="px-4 sm:px-6 pb-4 sm:pb-6 flex gap-3 flex-shrink-0">
           <button onClick={onClose}
             className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
             Close
@@ -564,9 +564,6 @@ const StudentList = ({ onEdit }) => {
     else if (semName) parts.push(semName);
     if (selectedDiv) parts.push(`Div ${selectedDiv}`);
     if (searchTerm) parts.push(`Search: "${searchTerm}"`);
-    if (deptName)   parts.push(deptName);
-    if (semName)    parts.push(semName);
-    if (searchTerm) parts.push(`Search:${searchTerm}`);
     return parts.length ? parts.join(' | ') : 'All Students';
   };
 
@@ -604,7 +601,7 @@ const StudentList = ({ onEdit }) => {
     const isPDF = type === 'pdf';
     return (
       <button onClick={() => handleDownload(type, isAll)} disabled={busy}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed ${
           isPDF
             ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
             : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
@@ -623,7 +620,7 @@ const StudentList = ({ onEdit }) => {
       {/* Filters + Download Panel */}
       <div className="flex flex-col lg:flex-row lg:items-start gap-4">
         <div className="flex-1 bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
             <select 
               value={selectedDept} 
               onChange={(e) => { setSelectedDept(e.target.value); setPage(1); }} 
@@ -662,27 +659,27 @@ const StudentList = ({ onEdit }) => {
               <option value="B">Div B</option>
               <option value="C">Div C</option>
             </select>
-            <form onSubmit={(e) => { e.preventDefault(); setPage(1); }} className="flex gap-2 flex-1">
-              <div className="relative flex-1">
+            <form onSubmit={(e) => { e.preventDefault(); setPage(1); }} className="flex gap-2 flex-1 min-w-0">
+              <div className="relative flex-1 min-w-0">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input type="text" placeholder="Search by name, enrollment, email..."
                   value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                  className="w-full min-w-0 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
               </div>
-              <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+              <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex-shrink-0">
                 Search
               </button>
             </form>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex flex-col gap-3 lg:min-w-[240px]">
+        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex flex-col gap-3 w-full lg:w-auto lg:min-w-[240px]">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide">
             <Download size={13} /> Download Report
           </div>
           <div>
-            <p className="text-xs text-slate-400 mb-1.5">Current filter: <span className="font-semibold text-slate-600">{getFilterLabel(false)}</span></p>
-            <div className="flex gap-2">
+            <p className="text-xs text-slate-400 mb-1.5 break-words">Current filter: <span className="font-semibold text-slate-600">{getFilterLabel(false)}</span></p>
+            <div className="flex flex-wrap gap-2">
               <DlBtn type="pdf" isAll={false} label="PDF" />
               <DlBtn type="excel" isAll={false} label="Excel" />
             </div>
@@ -690,7 +687,7 @@ const StudentList = ({ onEdit }) => {
           <div className="border-t border-slate-100" />
           <div>
             <p className="text-xs text-slate-400 mb-1.5">Full report — all students</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <DlBtn type="pdf" isAll={true} label="PDF (All)" />
               <DlBtn type="excel" isAll={true} label="Excel (All)" />
             </div>
@@ -712,83 +709,161 @@ const StudentList = ({ onEdit }) => {
       )}
 
       {!loading && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Enrollment No.</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Name</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap hidden md:table-cell">Email</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap hidden sm:table-cell">Department</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap hidden sm:table-cell">Semester</th>
-                  <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50">
-                {students.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-16 text-center">
-                      <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <Users size={20} className="text-slate-400" />
+        <>
+          {/* ── Mobile Card View (All desktop columns clearly visible on phones) ── */}
+          <div className="md:hidden space-y-3">
+            {students.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm py-14 text-center">
+                <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Users size={20} className="text-slate-400" />
+                </div>
+                <p className="text-slate-500 text-sm font-medium">No students found</p>
+              </div>
+            ) : students.map((s) => {
+              const isGraduated = !s.isActive && (
+                (s.semesterID?.semesterName === 'Semester 6' && ['BCA', 'BBA', 'BCOM'].some(d => s.department?.name?.toUpperCase().includes(d))) ||
+                (s.semesterID?.semesterName === 'Semester 4' && ['MCA', 'MBA', 'MCOM'].some(d => s.department?.name?.toUpperCase().includes(d)))
+              );
+              return (
+                <div key={s._id} className={`bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 ${!s.isActive && !isGraduated ? 'opacity-70' : ''}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+                          {s.enrollmentNum}
+                        </span>
+                        {isGraduated && (
+                          <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">
+                            Alumni
+                          </span>
+                        )}
                       </div>
-                      <p className="text-slate-500 text-sm font-medium">No students found</p>
-                    </td>
-                  </tr>
-                ) : students.map((s, idx) => {
-                  const isGraduated = !s.isActive && (
-                    (s.semesterID?.semesterName === 'Semester 6' && ['BCA', 'BBA', 'BCOM'].some(d => s.department?.name?.toUpperCase().includes(d))) ||
-                    (s.semesterID?.semesterName === 'Semester 4' && ['MCA', 'MBA', 'MCOM'].some(d => s.department?.name?.toUpperCase().includes(d)))
-                  );
-
-                  return (
-                  <tr key={s._id} className={`hover:bg-blue-50/30 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'} ${!s.isActive && !isGraduated ? 'opacity-60' : ''}`}>
-                    <td className="px-5 py-3.5 whitespace-nowrap">
-                      <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">{s.enrollmentNum}</span>
-                    </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800">{s.name} {isGraduated && <span className="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">Alumni</span>}</td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-sm text-slate-500 hidden md:table-cell">{s.email}</td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-sm text-slate-500 hidden sm:table-cell">{s.department?.name || 'N/A'}</td>
-                    <td className="px-5 py-3.5 whitespace-nowrap hidden sm:table-cell">
+                      <h3 className="text-sm font-bold text-slate-800 break-words">{s.name}</h3>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                        {s.department?.name || 'N/A'}
+                      </span>
                       {isGraduated ? (
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-md uppercase tracking-wide flex items-center inline-flex gap-1"><CheckCircle size={12}/> Completed</span>
+                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1">
+                          <CheckCircle size={11} /> Completed
+                        </span>
                       ) : (
-                        <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-1 rounded-md">{s.semesterID?.semesterName || 'N/A'}</span>
+                        <span className="text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">
+                          {s.semesterID?.semesterName || 'N/A'}{s.division ? ` · Div ${s.division}` : ''}
+                        </span>
                       )}
-                    </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-1.5">
-                        <button onClick={() => { setViewStudent(s); setShowViewModal(true); }}
-                          className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition" title="View">
-                          <Eye size={15} />
-                        </button>
-                        <button onClick={() => onEdit?.(s)}
-                          className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 transition" title="Edit">
-                          <Pencil size={15} />
-                        </button>
-                        {/* ID Card button — opens preview modal first */}
-                        <button
-                          onClick={() => setIdCardStudent(s)}
-                          className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 transition"
-                          title="Generate ID Card"
-                        >
-                          <CreditCard size={15} />
-                        </button>
-                        <button onClick={() => { setStudentToDelete(s); setShowDeleteModal(true); }}
-                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition" title="Delete">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-100">
+                    <p className="break-all"><span className="text-slate-400 font-medium">Email:</span> {s.email || 'N/A'}</p>
+                    {s.contactNumber && (
+                      <p><span className="text-slate-400 font-medium">Contact:</span> {s.contactNumber}</p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+                    <button onClick={() => { setViewStudent(s); setShowViewModal(true); }}
+                      className="flex items-center justify-center gap-1 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+                      <Eye size={14} /> View
+                    </button>
+                    <button onClick={() => onEdit?.(s)}
+                      className="flex items-center justify-center gap-1 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition">
+                      <Pencil size={14} /> Edit
+                    </button>
+                    <button onClick={() => setIdCardStudent(s)}
+                      className="flex items-center justify-center gap-1 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+                      <CreditCard size={14} /> ID
+                    </button>
+                    <button onClick={() => { setStudentToDelete(s); setShowDeleteModal(true); }}
+                      className="flex items-center justify-center gap-1 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
+                      <Trash2 size={14} /> Del
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* ── Desktop Table View ── */}
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-100">
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Enrollment No.</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Name</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Email</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Department</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Semester</th>
+                    <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Actions</th>
                   </tr>
-                );
-              })}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {students.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-16 text-center">
+                        <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Users size={20} className="text-slate-400" />
+                        </div>
+                        <p className="text-slate-500 text-sm font-medium">No students found</p>
+                      </td>
+                    </tr>
+                  ) : students.map((s, idx) => {
+                    const isGraduated = !s.isActive && (
+                      (s.semesterID?.semesterName === 'Semester 6' && ['BCA', 'BBA', 'BCOM'].some(d => s.department?.name?.toUpperCase().includes(d))) ||
+                      (s.semesterID?.semesterName === 'Semester 4' && ['MCA', 'MBA', 'MCOM'].some(d => s.department?.name?.toUpperCase().includes(d)))
+                    );
+
+                    return (
+                    <tr key={s._id} className={`hover:bg-blue-50/30 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'} ${!s.isActive && !isGraduated ? 'opacity-60' : ''}`}>
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">{s.enrollmentNum}</span>
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800">{s.name} {isGraduated && <span className="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">Alumni</span>}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-sm text-slate-500">{s.email}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-sm text-slate-500">{s.department?.name || 'N/A'}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        {isGraduated ? (
+                          <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-md uppercase tracking-wide inline-flex items-center gap-1"><CheckCircle size={12}/> Completed</span>
+                        ) : (
+                          <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-1 rounded-md">{s.semesterID?.semesterName || 'N/A'}</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button onClick={() => { setViewStudent(s); setShowViewModal(true); }}
+                            className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition" title="View">
+                            <Eye size={15} />
+                          </button>
+                          <button onClick={() => onEdit?.(s)}
+                            className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 transition" title="Edit">
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            onClick={() => setIdCardStudent(s)}
+                            className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 transition"
+                            title="Generate ID Card"
+                          >
+                            <CreditCard size={15} />
+                          </button>
+                          <button onClick={() => { setStudentToDelete(s); setShowDeleteModal(true); }}
+                            className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition" title="Delete">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-5 py-4 border-t border-slate-100 flex-wrap gap-3">
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between px-4 sm:px-5 py-3.5 flex-wrap gap-3">
               <p className="text-sm text-slate-500">
                 Page <span className="font-semibold text-slate-700">{page}</span> of{' '}
                 <span className="font-semibold text-slate-700">{totalPages}</span>
@@ -806,7 +881,7 @@ const StudentList = ({ onEdit }) => {
               </div>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {/* Delete Modal */}

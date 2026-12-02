@@ -90,17 +90,17 @@ const ChangePassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-lg">
-        <h2 className="text-3xl font-bold text-center text-gray-900 mb-8">
+    <div className="py-4 sm:py-10 flex items-center justify-center">
+      <div className="max-w-md w-full bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center text-slate-800 mb-6 sm:mb-8">
           Change Password
         </h2>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="bg-red-100 text-red-700 p-3 rounded">{error}</div>
+            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm">{error}</div>
           )}
           {success && (
-            <div className="bg-green-100 text-green-700 p-3 rounded">
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 p-3 rounded-xl text-sm">
               {success}
             </div>
           )}
@@ -124,13 +124,22 @@ const ChangePassword = () => {
             onChange={handleChange}
           />
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 disabled:opacity-50"
-          >
-            {loading ? "Changing..." : "Change Password"}
-          </button>
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="flex-1 border border-slate-200 text-slate-600 py-2.5 px-4 rounded-xl text-sm font-semibold hover:bg-slate-50 transition"
+            >
+              Back
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 bg-purple-600 text-white py-2.5 px-4 rounded-xl text-sm font-semibold hover:bg-purple-700 disabled:opacity-50 transition"
+            >
+              {loading ? "Changing..." : "Change Password"}
+            </button>
+          </div>
         </form>
       </div>
     </div>

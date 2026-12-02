@@ -209,7 +209,7 @@ const SubjectManager = () => {
 
             <button
               onClick={addSubject}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition sm:ml-auto"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition sm:ml-auto"
             >
               <Plus size={16} /> Add Subject
             </button>
@@ -224,7 +224,7 @@ const SubjectManager = () => {
       {/* ── Subjects Table ── */}
       {selectedDept && selectedSemester && (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="px-4 sm:px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 className="font-bold text-slate-800 text-sm">
               Subjects — Semester {selectedSemester}
             </h3>
@@ -247,39 +247,66 @@ const SubjectManager = () => {
               <p className="text-slate-400 text-xs mt-1">Add a subject using the form above</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-100">
-                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">#</th>
-                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Subject Name</th>
-                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Code</th>
-                    <th className="px-5 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {subjects.map((sub, idx) => (
-                    <tr key={sub._id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3.5 text-xs text-slate-400">{idx + 1}</td>
-                      <td className="px-5 py-3.5 text-sm font-medium text-slate-800">{sub.name}</td>
-                      <td className="px-5 py-3.5">
+            <>
+              {/* Mobile list view */}
+              <div className="sm:hidden divide-y divide-slate-100">
+                {subjects.map((sub, idx) => (
+                  <div key={sub._id} className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs text-slate-400 font-medium">#{idx + 1}</span>
                         <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
                           {sub.code}
                         </span>
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <button
-                          onClick={() => deleteSubject(sub._id)}
-                          className="text-slate-300 hover:text-red-500 transition p-1.5 rounded-lg hover:bg-red-50"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </td>
+                      </div>
+                      <p className="text-sm font-semibold text-slate-800 break-words">{sub.name}</p>
+                    </div>
+                    <button
+                      onClick={() => deleteSubject(sub._id)}
+                      className="text-red-500 bg-red-50 hover:bg-red-100 transition p-2 rounded-xl flex-shrink-0"
+                      aria-label={`Delete ${sub.name}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table view */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-100">
+                      <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">#</th>
+                      <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Subject Name</th>
+                      <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Code</th>
+                      <th className="px-5 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {subjects.map((sub, idx) => (
+                      <tr key={sub._id} className="hover:bg-slate-50 transition-colors">
+                        <td className="px-5 py-3.5 text-xs text-slate-400">{idx + 1}</td>
+                        <td className="px-5 py-3.5 text-sm font-medium text-slate-800">{sub.name}</td>
+                        <td className="px-5 py-3.5">
+                          <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+                            {sub.code}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <button
+                            onClick={() => deleteSubject(sub._id)}
+                            className="text-slate-300 hover:text-red-500 transition p-1.5 rounded-lg hover:bg-red-50"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}

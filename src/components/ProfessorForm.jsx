@@ -375,7 +375,7 @@ const ProfessorForm = ({ initialData = null, mode = 'add', onSuccess }) => {
   const fw = { fieldErrors, touched };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="bg-white shadow-sm rounded-2xl p-6 space-y-8 border border-slate-100">
+    <form onSubmit={handleSubmit} noValidate className="bg-white shadow-sm rounded-2xl p-4 sm:p-6 space-y-8 border border-slate-100">
 
       {/* Global alerts */}
       {submitError && (
@@ -580,13 +580,13 @@ const ProfessorForm = ({ initialData = null, mode = 'add', onSuccess }) => {
       </section>
 
       {/* ── Submit ── */}
-      <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-100">
         <button type="button" onClick={() => onSuccess?.('cancel')}
-          className="px-6 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          className="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
           Cancel
         </button>
         <button type="submit" disabled={submitting}
-          className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition disabled:opacity-50 flex items-center gap-2">
+          className="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition disabled:opacity-50 flex items-center justify-center gap-2">
           {submitting && <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
           {submitting ? 'Saving...' : mode === 'add' ? 'Add Professor' : 'Update Professor'}
         </button>

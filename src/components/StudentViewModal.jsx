@@ -11,7 +11,7 @@ const formatDate = (date) => {
 const Field = ({ label, value }) => (
   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 py-1.5 border-b border-slate-100 last:border-0">
     <span className="text-xs text-slate-500 font-medium">{label}</span>
-    <span className="text-sm font-semibold text-slate-800 sm:text-right">{value || 'N/A'}</span>
+    <span className="text-sm font-semibold text-slate-800 sm:text-right break-words">{value || 'N/A'}</span>
   </div>
 );
 

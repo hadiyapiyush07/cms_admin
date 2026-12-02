@@ -21,7 +21,7 @@ const Field = ({ label, value, badge }) => (
     <span className="text-xs text-slate-500 font-medium">{label}</span>
     {badge
       ? <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${badge}`}>{value}</span>
-      : <span className="text-sm font-semibold text-slate-800 sm:text-right">{value || 'N/A'}</span>
+      : <span className="text-sm font-semibold text-slate-800 sm:text-right break-words">{value || 'N/A'}</span>
     }
   </div>
 );

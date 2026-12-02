@@ -103,29 +103,29 @@ const StudentBulkUpload = ({ onSuccess }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 max-w-3xl mx-auto space-y-6">
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6 max-w-3xl mx-auto space-y-6">
       
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <UploadCloud size={20} className="text-blue-600" />
+          <h2 className="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+            <UploadCloud size={20} className="text-blue-600 flex-shrink-0" />
             Bulk Upload Students
           </h2>
           <p className="text-sm text-slate-500 mt-1">Upload an Excel (.xlsx) or CSV file to add multiple students.</p>
         </div>
-        <button onClick={downloadTemplate} className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-sm font-semibold transition">
+        <button onClick={downloadTemplate} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-sm font-semibold transition flex-shrink-0 whitespace-nowrap">
           <Download size={16} /> Download Template
         </button>
       </div>
 
-      <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center justify-center bg-slate-50">
+      <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col items-center justify-center bg-slate-50">
         <FileSpreadsheet size={40} className="text-slate-400 mb-3" />
         <label className="cursor-pointer bg-white px-4 py-2 border border-slate-200 rounded-lg shadow-sm text-sm font-semibold text-blue-600 hover:bg-blue-50 transition mb-2">
           Choose File
           <input type="file" accept=".xlsx, .xls, .csv" className="hidden" onChange={handleFileChange} />
         </label>
         {file ? (
-          <p className="text-sm text-slate-700 font-medium">{file.name}</p>
+          <p className="text-sm text-slate-700 font-medium break-all text-center">{file.name}</p>
         ) : (
           <p className="text-xs text-slate-400">No file selected</p>
         )}
@@ -134,7 +134,7 @@ const StudentBulkUpload = ({ onSuccess }) => {
       {error && (
         <div className="bg-red-50 border border-red-200 p-4 rounded-xl flex items-start gap-3">
           <AlertCircle size={20} className="text-red-600 flex-shrink-0" />
-          <p className="text-sm text-red-700">{error}</p>
+          <p className="text-sm text-red-700 break-words">{error}</p>
         </div>
       )}
 
@@ -160,14 +160,14 @@ const StudentBulkUpload = ({ onSuccess }) => {
         </div>
       )}
 
-      <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-        <button onClick={onSuccess} className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-100">
+        <button onClick={onSuccess} className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition">
           Back to List
         </button>
         <button 
           onClick={handleUpload} 
           disabled={!file || loading}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 transition"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 transition"
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <UploadCloud size={16} />}
           Upload Data

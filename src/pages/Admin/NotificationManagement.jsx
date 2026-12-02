@@ -116,7 +116,7 @@ const NotificationManagement = () => {
         {selectedDept && (
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition self-start sm:self-auto"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
           >
             <Plus size={16} /> Send Notification
           </button>
@@ -137,15 +137,15 @@ const NotificationManagement = () => {
                   : 'bg-white hover:border-blue-300 hover:shadow-md border-slate-200 text-slate-800'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-base">{dept.name}</h3>
-                  <p className={`text-xs mt-0.5 ${selectedDept === dept._id ? 'text-blue-100' : 'text-slate-400'}`}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-base truncate">{dept.name}</h3>
+                  <p className={`text-xs mt-0.5 truncate ${selectedDept === dept._id ? 'text-blue-100' : 'text-slate-400'}`}>
                     {dept.code}
                     {dept.description ? ` • ${dept.description.substring(0, 40)}...` : ''}
                   </p>
                 </div>
-                <ChevronRight size={16} className={selectedDept === dept._id ? 'text-blue-200' : 'text-slate-300'} />
+                <ChevronRight size={16} className={`flex-shrink-0 ${selectedDept === dept._id ? 'text-blue-200' : 'text-slate-300'}`} />
               </div>
             </button>
           ))}
@@ -155,11 +155,11 @@ const NotificationManagement = () => {
       {/* ── Notifications List ── */}
       {selectedDept && (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h2 className="font-bold text-slate-800 text-base">
+          <div className="px-4 sm:px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h2 className="font-bold text-slate-800 text-sm sm:text-base truncate">
               {selectedDeptName} — Notifications
             </h2>
-            <span className="text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded-full">
+            <span className="text-xs text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full flex-shrink-0">
               {notifications.length} total
             </span>
           </div>
@@ -180,14 +180,14 @@ const NotificationManagement = () => {
           ) : (
             <div className="divide-y divide-slate-50">
               {notifications.map(notif => (
-                <div key={notif._id} className="px-5 py-4 hover:bg-slate-50 transition">
+                <div key={notif._id} className="px-4 sm:px-5 py-4 hover:bg-slate-50 transition">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full flex-shrink-0" />
-                        <h3 className="font-semibold text-slate-800 text-sm truncate">{notif.title}</h3>
+                      <div className="flex items-start gap-2 mb-1">
+                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full flex-shrink-0 mt-2" />
+                        <h3 className="font-semibold text-slate-800 text-sm break-words">{notif.title}</h3>
                       </div>
-                      <p className="text-slate-600 text-sm whitespace-pre-wrap leading-relaxed ml-3.5">
+                      <p className="text-slate-600 text-sm whitespace-pre-wrap break-words leading-relaxed ml-3.5">
                         {notif.content}
                       </p>
                       {notif.attachments?.length > 0 && (
@@ -198,10 +198,10 @@ const NotificationManagement = () => {
                               href={att.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 text-xs bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-lg"
+                              className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 text-xs bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-lg max-w-full"
                             >
-                              {att.fileType === 'image' ? <ImageIcon size={12} /> : <FileText size={12} />}
-                              {att.filename}
+                              {att.fileType === 'image' ? <ImageIcon size={12} className="flex-shrink-0" /> : <FileText size={12} className="flex-shrink-0" />}
+                              <span className="truncate">{att.filename}</span>
                             </a>
                           ))}
                         </div>

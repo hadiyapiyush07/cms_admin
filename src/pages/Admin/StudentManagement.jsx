@@ -32,16 +32,16 @@ const StudentManagement = () => {
         </div>
 
         {view === 'list' ? (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
               onClick={handleBulkClick}
-              className="flex items-center gap-2 bg-blue-50 text-blue-700 hover:bg-blue-100 active:scale-95 px-4 py-2.5 rounded-xl text-sm font-semibold transition self-start sm:self-auto border border-blue-200"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-50 text-blue-700 hover:bg-blue-100 active:scale-95 px-4 py-2.5 rounded-xl text-sm font-semibold transition border border-blue-200 whitespace-nowrap"
             >
               <UploadCloud size={16} /> Bulk Upload
             </button>
             <button
               onClick={handleAddClick}
-              className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition self-start sm:self-auto"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
             >
               <Plus size={16} /> Add New
             </button>
@@ -49,7 +49,7 @@ const StudentManagement = () => {
         ) : (
           <button
             onClick={handleCancel}
-            className="flex items-center gap-2 bg-slate-500 hover:bg-slate-600 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition self-start sm:self-auto"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-500 hover:bg-slate-600 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
           >
             <ArrowLeft size={16} /> Back to List
           </button>

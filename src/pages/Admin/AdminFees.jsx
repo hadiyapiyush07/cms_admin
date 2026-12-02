@@ -446,7 +446,7 @@ const AdminFees = () => {
     : Array.from({ length: MAX_SEMESTERS }, (_, i) => ({ semester: i + 1, collected: 0, pending: 0 }));
 
   if (loading && students.length === 0) return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <div className="flex items-center justify-center h-64">
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
         <p className="text-slate-500 font-medium text-sm">Loading fee data...</p>
@@ -455,9 +455,9 @@ const AdminFees = () => {
   );
 
   if (error) return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <div className="flex items-center justify-center h-64 px-4">
       <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl flex items-center gap-3">
-        <AlertCircle size={20} /><span className="font-medium">{error}</span>
+        <AlertCircle size={20} /><span className="font-medium text-sm">{error}</span>
       </div>
     </div>
   );
@@ -471,7 +471,7 @@ const AdminFees = () => {
       <button
         onClick={() => handleDownload(type, isAll)}
         disabled={busy || summaryLoading}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed ${
           isPDF
             ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
             : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
@@ -486,27 +486,27 @@ const AdminFees = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8">
+    <div className="space-y-6 max-w-7xl mx-auto">
 
       {/* ── Header ── */}
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">Fee Management</h1>
           <p className="text-slate-500 mt-1 text-sm">Track semester-wise fee collection and pending dues</p>
         </div>
 
         {/* ── Download Panel ── */}
-        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex flex-col gap-3 min-w-[260px]">
+        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex flex-col gap-3 w-full lg:w-auto lg:min-w-[260px]">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide">
             <Download size={13} /> Download Report
           </div>
 
           {/* Filtered report */}
           <div>
-            <p className="text-xs text-slate-400 mb-1.5">
+            <p className="text-xs text-slate-400 mb-1.5 break-words">
               Current filter: <span className="font-semibold text-slate-600">{getFilterLabel()}</span>
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <DlBtn type="pdf"   isAll={false} label="PDF" />
               <DlBtn type="excel" isAll={false} label="Excel" />
             </div>
@@ -517,7 +517,7 @@ const AdminFees = () => {
           {/* Full report */}
           <div>
             <p className="text-xs text-slate-400 mb-1.5">Full report — all students</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <DlBtn type="pdf"   isAll={true} label="PDF (All)" />
               <DlBtn type="excel" isAll={true} label="Excel (All)" />
             </div>
@@ -526,12 +526,12 @@ const AdminFees = () => {
       </div>
 
       {/* ── Summary Cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
             <Users size={22} className="text-blue-600" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Students</p>
             {summaryLoading
               ? <div className="h-7 w-16 bg-slate-100 rounded animate-pulse mt-1" />
@@ -543,11 +543,11 @@ const AdminFees = () => {
           <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
             <TrendingUp size={22} className="text-emerald-600" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Collected</p>
             {summaryLoading
               ? <div className="h-7 w-24 bg-slate-100 rounded animate-pulse mt-1" />
-              : <p className="text-2xl font-bold text-emerald-700 mt-0.5">{fmt(summary.totalCollected)}</p>}
+              : <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5 break-all">{fmt(summary.totalCollected)}</p>}
           </div>
         </div>
 
@@ -555,11 +555,11 @@ const AdminFees = () => {
           <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
             <AlertCircle size={22} className="text-red-500" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Pending</p>
             {summaryLoading
               ? <div className="h-7 w-24 bg-slate-100 rounded animate-pulse mt-1" />
-              : <p className="text-2xl font-bold text-red-600 mt-0.5">{fmt(summary.totalPending)}</p>}
+              : <p className="text-xl sm:text-2xl font-bold text-red-600 mt-0.5 break-all">{fmt(summary.totalPending)}</p>}
           </div>
         </div>
 
@@ -567,11 +567,11 @@ const AdminFees = () => {
           <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
             <IndianRupee size={22} className="text-white" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-blue-100 uppercase tracking-wide">Grand Total</p>
             {summaryLoading
               ? <div className="h-7 w-24 bg-white/20 rounded animate-pulse mt-1" />
-              : <p className="text-2xl font-bold text-white mt-0.5">
+              : <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 break-all">
                   {fmt(summary.totalCollected + summary.totalPending)}
                 </p>}
           </div>
@@ -579,7 +579,7 @@ const AdminFees = () => {
       </div>
 
       {/* ── Semester-wise Bar ── */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-8">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
             Semester-wise Collection — All Students
@@ -591,7 +591,7 @@ const AdminFees = () => {
             const total = sem.collected + sem.pending;
             const pct   = total > 0 ? Math.round((sem.collected / total) * 100) : 0;
             return (
-              <div key={sem.semester} className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div key={sem.semester} className="bg-slate-50 rounded-xl p-3 border border-slate-100 min-w-0">
                 <p className="text-xs font-bold text-slate-500 mb-2">SEM {sem.semester}</p>
                 <div className="w-full h-1.5 bg-slate-200 rounded-full mb-2 overflow-hidden">
                   <div
@@ -599,8 +599,8 @@ const AdminFees = () => {
                     style={{ width: summaryLoading ? '0%' : `${pct}%` }}
                   />
                 </div>
-                <p className="text-xs font-semibold text-emerald-700">{fmt(sem.collected)}</p>
-                <p className="text-xs text-red-500">{fmt(sem.pending)} due</p>
+                <p className="text-xs font-semibold text-emerald-700 truncate">{fmt(sem.collected)}</p>
+                <p className="text-xs text-red-500 truncate">{fmt(sem.pending)} due</p>
                 <p className="text-xs text-slate-400 mt-0.5">{pct}% paid</p>
               </div>
             );
@@ -609,9 +609,9 @@ const AdminFees = () => {
       </div>
 
       {/* ── Filters ── */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-6">
-        <div className="flex flex-wrap gap-4 items-end">
-          <div className="flex-1 min-w-[160px]">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 items-stretch sm:items-end">
+          <div className="w-full sm:flex-1 sm:min-w-[160px]">
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Department</label>
             <select
               name="department" value={filters.department} onChange={handleFilterChange}
@@ -633,7 +633,7 @@ const AdminFees = () => {
             </select>
           </div>
 
-          <div className="flex-1 min-w-[160px]">
+          <div className="w-full sm:flex-1 sm:min-w-[160px]">
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Current Semester</label>
             <select
               name="semester" value={filters.semester} onChange={handleFilterChange}
@@ -646,16 +646,16 @@ const AdminFees = () => {
             </select>
           </div>
 
-          <div className="flex-1 min-w-[220px]">
+          <div className="w-full sm:flex-1 sm:min-w-[220px]">
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Search Student</label>
             <form onSubmit={handleSearchSubmit} className="flex gap-2">
               <input
                 type="text" placeholder="Enrollment number..." value={searchInput}
                 onChange={handleSearchChange}
-                className="flex-1 border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className="flex-1 min-w-0 border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               />
               <button type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg transition-colors flex items-center">
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg transition-colors flex items-center flex-shrink-0">
                 <Search size={16} />
               </button>
             </form>
@@ -663,9 +663,9 @@ const AdminFees = () => {
         </div>
       </div>
 
-      {/* ── Table ── */}
+      {/* ── Fee Records ── */}
       {students.length === 0 && !loading ? (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-16 text-center">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-14 text-center">
           <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Users size={28} className="text-slate-400" />
           </div>
@@ -674,7 +674,105 @@ const AdminFees = () => {
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          {/* ── Mobile Card View ── */}
+          <div className={`md:hidden space-y-3 transition-opacity duration-200 ${loading ? 'opacity-50' : 'opacity-100'}`}>
+            {students.map((student) => {
+              const currentSem = parseInt(student.currentSemesterName?.split(' ')[1] || 0);
+              let studentTotalPaid = 0, studentTotalDue = 0;
+              for (let i = 0; i < MAX_SEMESTERS; i++) {
+                if (i + 1 <= currentSem) {
+                  const semData = student.semesters.find(s => s.semester === i + 1);
+                  const amount  = semData?.amount || 100;
+                  if (semData?.paid) studentTotalPaid += amount;
+                  else               studentTotalDue  += amount;
+                }
+              }
+              return (
+                <div key={student._id} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded inline-block mb-1">
+                        {student.enrollmentNum}
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-800 break-words">{student.name}</h3>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                        {student.department?.name || 'N/A'}
+                      </span>
+                      <span className="text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">
+                        {student.currentSemesterName}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Semester-wise status grid */}
+                  <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
+                    {[...Array(MAX_SEMESTERS)].map((_, idx) => {
+                      const semData  = student.semesters.find(s => s.semester === idx + 1);
+                      const isPaid   = semData?.paid || false;
+                      const isActive = idx + 1 <= currentSem;
+                      return (
+                        <div key={idx} className={`px-2 py-1.5 rounded-lg text-center border ${
+                          !isActive
+                            ? 'bg-slate-50 border-slate-100 text-slate-300'
+                            : isPaid
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-red-50 border-red-200 text-red-600'
+                        }`}>
+                          <p className="text-[10px] font-bold">Sem {idx + 1}</p>
+                          <p className="text-[11px] font-semibold">
+                            {isActive ? (isPaid ? '✓ Paid' : '✗ Due') : '—'}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Student Paid / Due footer */}
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <div>
+                      <span className="text-slate-400">Paid: </span>
+                      <span className="font-bold text-emerald-700">{fmt(studentTotalPaid)}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400">Due: </span>
+                      <span className={`font-bold ${studentTotalDue > 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                        {studentTotalDue > 0 ? fmt(studentTotalDue) : '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Mobile Page Summary */}
+            {students.length > 0 && (() => {
+              let pagePaid = 0, pageDue = 0;
+              students.forEach(s => {
+                const cs = parseInt(s.currentSemesterName?.split(' ')[1] || 0);
+                for (let i = 1; i <= cs; i++) {
+                  const f = s.semesters.find(x => x.semester === i);
+                  const amt = f?.amount || 100;
+                  if (f?.paid) pagePaid += amt; else pageDue += amt;
+                }
+              });
+              return (
+                <div className="bg-slate-800 text-white rounded-2xl p-4 flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold uppercase tracking-wide text-slate-300">
+                    Page ({students.length})
+                  </span>
+                  <div className="flex items-center gap-4">
+                    <span>Paid: <strong className="text-emerald-400">{fmt(pagePaid)}</strong></span>
+                    <span>Due: <strong className="text-red-400">{fmt(pageDue)}</strong></span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* ── Desktop Table View ── */}
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="min-w-full">
                 <thead>
@@ -796,7 +894,7 @@ const AdminFees = () => {
           </div>
 
           {pagination.pages > 1 && (
-            <div className="flex items-center justify-between mt-6 flex-wrap gap-3">
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between px-4 sm:px-5 py-3.5 flex-wrap gap-3">
               <p className="text-sm text-slate-500">
                 Showing page <span className="font-semibold text-slate-700">{pagination.page}</span>
                 {' '}of <span className="font-semibold text-slate-700">{pagination.pages}</span>

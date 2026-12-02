@@ -59,9 +59,9 @@ const AdminDashboardCharts = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Line Chart: Admissions per Year */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-100 shadow-sm min-w-0">
           <h3 className="text-base font-bold text-slate-800 mb-4">Admissions per Year</h3>
-          <div className="h-64">
+          <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.admissionsData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -75,9 +75,9 @@ const AdminDashboardCharts = () => {
         </div>
 
         {/* Pie Chart: Students by Course */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-100 shadow-sm min-w-0">
           <h3 className="text-base font-bold text-slate-800 mb-4">Students by Course</h3>
-          <div className="h-64">
+          <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -86,8 +86,8 @@ const AdminDashboardCharts = () => {
                   nameKey="department"
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={90}
+                  innerRadius="48%"
+                  outerRadius="76%"
                   paddingAngle={2}
                 >
                   {data.deptData.map((entry, index) => (
@@ -102,9 +102,9 @@ const AdminDashboardCharts = () => {
         </div>
 
         {/* Pie Chart: Professors by Course */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-100 shadow-sm min-w-0">
           <h3 className="text-base font-bold text-slate-800 mb-4">Professors by Course</h3>
-          <div className="h-64">
+          <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -113,8 +113,8 @@ const AdminDashboardCharts = () => {
                   nameKey="department"
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={90}
+                  innerRadius="48%"
+                  outerRadius="76%"
                   paddingAngle={2}
                 >
                   {data.profDeptData && data.profDeptData.map((entry, index) => (

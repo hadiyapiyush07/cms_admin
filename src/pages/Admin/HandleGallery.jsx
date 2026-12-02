@@ -226,7 +226,7 @@ const HandleGallery = () => {
 
         <button
           type="button" onClick={handleSubmit} disabled={uploading || !title || !date || !coverFile}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
         >
           {uploading
             ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Uploading...</>
@@ -347,7 +347,7 @@ const HandleGallery = () => {
                               setEditPhotos(prev => prev.filter(u => u !== url));
                               setEditRemovedPhotos(prev => [...prev, url]);
                             }}
-                            className="absolute top-0.5 right-0.5 bg-red-500/80 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+                            className="absolute top-0.5 right-0.5 bg-red-500/90 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition"
                           >
                             <X size={10} />
                           </button>

@@ -32,14 +32,14 @@ const ProfessorManagement = () => {
         {view === 'list' ? (
           <button
             onClick={handleAddClick}
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition self-start sm:self-auto"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
           >
             <Plus size={16} /> Add Professor
           </button>
         ) : (
           <button
             onClick={handleCancel}
-            className="flex items-center gap-2 bg-slate-500 hover:bg-slate-600 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition self-start sm:self-auto"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-500 hover:bg-slate-600 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
           >
             <ArrowLeft size={16} /> Back
           </button>

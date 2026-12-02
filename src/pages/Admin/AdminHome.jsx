@@ -11,12 +11,12 @@ import {
 // ── Helper Components (defined outside to avoid re-mount) ──────────────────
 
 const InfoItem = ({ label, value, icon: Icon }) => (
-  <div className="flex items-center justify-between py-3 border-b border-slate-100 last:border-0">
-    <div className="flex items-center gap-2 text-slate-500 text-sm">
-      {Icon && <Icon size={14} className="text-slate-400" />}
+  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 py-3 border-b border-slate-100 last:border-0">
+    <div className="flex items-center gap-2 text-slate-500 text-xs sm:text-sm flex-shrink-0">
+      {Icon && <Icon size={14} className="text-slate-400 flex-shrink-0" />}
       <span>{label}</span>
     </div>
-    <span className="font-medium text-slate-800 text-sm bg-slate-50 px-3 py-1 rounded-lg max-w-[60%] truncate text-right">
+    <span className="font-medium text-slate-800 text-sm bg-slate-50 px-3 py-1.5 rounded-lg break-all sm:text-right sm:max-w-[65%]">
       {value || 'N/A'}
     </span>
   </div>
@@ -156,15 +156,15 @@ const AdminHome = () => {
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={() => navigate('/admin/change-password')}
-            className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95"
+            className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95 flex-1 sm:flex-initial justify-center whitespace-nowrap"
           >
             <KeyRound size={15} />
-            <span className="hidden xs:inline">Change Password</span>
-            <span className="xs:hidden">Password</span>
+            <span className="hidden sm:inline">Change Password</span>
+            <span className="sm:hidden">Password</span>
           </button>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95"
+            className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95 flex-1 sm:flex-initial justify-center whitespace-nowrap"
           >
             <LogOut size={15} />
             Logout
@@ -177,7 +177,7 @@ const AdminHome = () => {
         {/* Top decorative strip */}
         <div className="h-1.5 bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-300" />
 
-        <div className="p-6 md:p-8">
+        <div className="p-5 sm:p-6 md:p-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             {/* Avatar */}
             <div className="relative flex-shrink-0">
@@ -190,10 +190,10 @@ const AdminHome = () => {
             </div>
 
             {/* Info */}
-            <div className="flex-1 min-w-0">
-              <h2 className="text-2xl md:text-3xl font-bold truncate">{fullName}</h2>
-              <p className="text-blue-200 text-sm mt-0.5 flex items-center gap-1.5">
-                <Mail size={13} /> {adminData.email}
+            <div className="flex-1 min-w-0 w-full">
+              <h2 className="text-2xl md:text-3xl font-bold break-words">{fullName}</h2>
+              <p className="text-blue-200 text-sm mt-1 flex items-center gap-1.5 break-all">
+                <Mail size={13} className="flex-shrink-0" /> <span>{adminData.email}</span>
               </p>
 
               {/* Stats row */}
@@ -206,7 +206,7 @@ const AdminHome = () => {
                 </div>
                 <div className="bg-white/10 backdrop-blur rounded-xl px-3 py-2.5">
                   <p className="text-blue-200 text-xs mb-0.5">Phone</p>
-                  <p className="font-bold text-sm">{adminData.phone || 'Not set'}</p>
+                  <p className="font-bold text-sm truncate">{adminData.phone || 'Not set'}</p>
                 </div>
                 <div className="bg-white/10 backdrop-blur rounded-xl px-3 py-2.5 col-span-2 sm:col-span-1">
                   <p className="text-blue-200 text-xs mb-0.5">Status</p>
@@ -261,7 +261,7 @@ const AdminHome = () => {
           <button
             onClick={handleUpgrade}
             disabled={upgrading}
-            className={`text-white p-5 md:p-6 rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 cursor-pointer active:scale-95 flex flex-col items-start bg-gradient-to-br from-blue-500 to-blue-700 ${upgrading ? 'opacity-75 cursor-not-allowed' : ''}`}
+            className={`w-full text-left text-white p-5 md:p-6 rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 cursor-pointer active:scale-95 flex flex-col items-start bg-gradient-to-br from-blue-500 to-blue-700 ${upgrading ? 'opacity-75 cursor-not-allowed' : ''}`}
           >
             <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-4">
               {upgrading ? <Loader2 size={24} className="text-white animate-spin" /> : <ArrowUpCircle size={24} className="text-white" />}
