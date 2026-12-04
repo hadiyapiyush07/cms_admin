@@ -66,7 +66,7 @@ const buildRows = (students, formatter = fmt) =>
   });
 
 // ── Download Excel (.xlsx) ─────────────────────────────────────────────────
-const downloadExcel = async (filters, summary, label, departments, semesters) => {
+const downloadExcel = async (filters, summary, label) => {
   // Uses XLSX statically imported at top of file
 
   const students = await fetchAllStudentsForReport(filters);
@@ -273,6 +273,7 @@ const AdminFees = () => {
   const [semesters, setSemesters]     = useState([]);
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState('');
+  const [downloadError, setDownloadError] = useState('');
 
   const [summary, setSummary] = useState({
     totalStudents: 0, totalCollected: 0, totalPending: 0, semesterWise: [],
@@ -413,6 +414,7 @@ const AdminFees = () => {
   // ── Handle download with loading state ───────────────────────────────────
   const handleDownload = async (type, isAll) => {
     const key = `${type}${isAll ? 'All' : ''}`;
+    setDownloadError('');
     setDownloading(prev => ({ ...prev, [key]: true }));
     try {
       const activeFilters = isAll ? { department: '', semester: '', search: '' } : filters;
@@ -431,11 +433,11 @@ const AdminFees = () => {
       if (type === 'pdf') {
         await downloadPDF(activeFilters, reportSummary, label);
       } else {
-        await downloadExcel(activeFilters, reportSummary, label, departments, semesters);
+        await downloadExcel(activeFilters, reportSummary, label);
       }
     } catch (err) {
       console.error('Download error:', err);
-      alert('Download failed. Please try again.');
+      setDownloadError('Download failed. Please try again.');
     } finally {
       setDownloading(prev => ({ ...prev, [key]: false }));
     }
@@ -524,6 +526,23 @@ const AdminFees = () => {
           </div>
         </div>
       </div>
+
+      {/* ── Download Error Banner ── */}
+      {downloadError && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center justify-between gap-2 text-sm">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={16} className="flex-shrink-0" />
+            <span>{downloadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDownloadError('')}
+            className="text-xs font-semibold text-red-600 hover:text-red-800 underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* ── Summary Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

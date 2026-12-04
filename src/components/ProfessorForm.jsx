@@ -2,13 +2,14 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Eye, EyeOff, CheckCircle, AlertCircle, Info } from 'lucide-react';
+import DatePickerField from './DatePickerField';
+import { getLocalTodayString, toDateInputString } from '../utils/dateUtils';
 
 // ── Validation helpers (outside component) ─────────────────────────────────
 
 const QUALIFICATION_REGEX = /\b(ph\.?d|m\.?tech|b\.?tech|mca|bca|m\.?sc|b\.?sc|mba|bba|ma\b|b\.?a\b|m\.?e\b|b\.?e\b|m\.?com|b\.?com|llb|llm|mbbs|md\b|ms\b|diploma|pgdca|pgd)\b/i;
 const SPECIALIZATION_MIN = 3;
 const SPECIALIZATION_LETTER_REGEX = /[a-zA-Z]{2,}/;
-const TODAY = new Date().toISOString().split('T')[0];
 
 const validateField = (name, value, mode) => {
   switch (name) {
@@ -62,7 +63,7 @@ const validateField = (name, value, mode) => {
     }
     case 'joiningDate': {
       if (!value) return '';
-      if (value > TODAY) return 'Joining date cannot be a future date.';
+      if (value > getLocalTodayString()) return 'Joining date cannot be a future date.';
       if (value < '1950-01-01') return 'Joining date seems too far in the past.';
       return '';
     }
@@ -147,6 +148,7 @@ const ProfessorForm = ({ initialData = null, mode = 'add', onSuccess }) => {
   };
 
   const [formData, setFormData] = useState(emptyForm);
+  const todayStr = getLocalTodayString();
 
   // Populate form in edit mode
   useEffect(() => {
@@ -160,8 +162,7 @@ const ProfessorForm = ({ initialData = null, mode = 'add', onSuccess }) => {
         qualification:  initialData.qualification || '',
         experience:     initialData.experience || '',
         specialization: initialData.specialization || '',
-        joiningDate:    initialData.joiningDate
-          ? new Date(initialData.joiningDate).toISOString().split('T')[0] : '',
+        joiningDate:    toDateInputString(initialData.joiningDate),
         password:  '',
         isActive:  initialData.isActive !== undefined ? initialData.isActive : true,
       });
@@ -316,7 +317,7 @@ const ProfessorForm = ({ initialData = null, mode = 'add', onSuccess }) => {
         qualification:  formData.qualification || '',
         experience:     formData.experience !== '' ? parseFloat(formData.experience) : 0,
         specialization: formData.specialization || '',
-        joiningDate:    formData.joiningDate || TODAY,
+        joiningDate:    formData.joiningDate || todayStr,
         isActive:       true,
       };
 
@@ -483,13 +484,21 @@ const ProfessorForm = ({ initialData = null, mode = 'add', onSuccess }) => {
           </FieldWrapper>
 
           <FieldWrapper {...fw} label="Joining Date" name="joiningDate"
-            hint={`Max date allowed: today (${TODAY})`}>
-            <input
-              type="date" name="joiningDate" value={formData.joiningDate}
-              onChange={handleChange} onBlur={handleBlur}
+            hint={`Max date allowed: today (${todayStr})`}>
+            <DatePickerField
+              id="prof-joining-date"
+              value={formData.joiningDate}
+              minDate="1950-01-01"
+              maxDate={todayStr}
+              labelTitle="Select Joining Date"
+              placeholder="Select joining date"
               className={ic('joiningDate')}
-              max={TODAY}
-              min="1950-01-01"
+              showClearButton
+              hideIcon={Boolean(touched.joiningDate && !fieldErrors.joiningDate)}
+              onChange={(val) => {
+                setFormData(prev => ({ ...prev, joiningDate: val }));
+                touchField('joiningDate', val);
+              }}
             />
           </FieldWrapper>
 

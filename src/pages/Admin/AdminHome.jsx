@@ -5,7 +5,8 @@ import AdminDashboardCharts from '../../components/AdminDashboardCharts';
 import {
   Users, GraduationCap, Image, LogOut,
   KeyRound, Mail, Phone, Calendar, Clock,
-  ShieldCheck, BadgeCheck, ArrowUpCircle, ArrowUpRight, Loader2
+  ShieldCheck, BadgeCheck, ArrowUpCircle, ArrowUpRight, Loader2,
+  AlertTriangle, CheckCircle2, X
 } from 'lucide-react';
 
 // ── Helper Components (defined outside to avoid re-mount) ──────────────────
@@ -83,6 +84,10 @@ const AdminHome = () => {
   const [adminData, setAdminData] = useState(null);
   const [loading, setLoading]     = useState(true);
   const [upgrading, setUpgrading] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal]     = useState(false);
+  const [upgradeConfirmText, setUpgradeConfirmText] = useState('');
+  const [upgradeError, setUpgradeError]             = useState('');
+  const [upgradeResult, setUpgradeResult]           = useState(null);
   const navigate = useNavigate();
 
   const loadAdminData = useCallback(async () => {
@@ -128,16 +133,21 @@ const AdminHome = () => {
     navigate('/admin/signin');
   };
 
-  const handleUpgrade = async () => {
-    const confirmation = window.prompt(
-      "WARNING: You are about to upgrade ALL active students to the next semester. This action CANNOT be undone.\n\nType 'CONFIRM' to proceed:"
-    );
+  const handleUpgrade = () => {
+    setUpgradeConfirmText('');
+    setUpgradeError('');
+    setUpgradeResult(null);
+    setShowUpgradeModal(true);
+  };
 
-    if (confirmation !== 'CONFIRM') {
-      alert("Upgrade cancelled. You did not type 'CONFIRM' exactly.");
+  const confirmUpgradeSubmit = async (e) => {
+    e.preventDefault();
+    if (upgradeConfirmText.trim() !== 'CONFIRM') {
+      setUpgradeError("Please type 'CONFIRM' in uppercase to proceed.");
       return;
     }
 
+    setUpgradeError('');
     setUpgrading(true);
     try {
       const token = localStorage.getItem('authToken');
@@ -145,13 +155,13 @@ const AdminHome = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.data.success) {
-        const { upgraded, graduated, errors } = response.data.data;
-        alert(`Upgrade Complete!\n\nStudents Upgraded: ${upgraded}\nStudents Graduated: ${graduated}\nErrors: ${errors}`);
-        window.location.reload();
+        setUpgradeResult(response.data.data || { upgraded: 0, graduated: 0, errors: 0 });
+      } else {
+        setUpgradeError(response.data.message || 'Failed to upgrade semesters.');
       }
     } catch (error) {
       console.error('Upgrade error', error);
-      alert('Failed to upgrade semesters. Check console for details.');
+      setUpgradeError(error.response?.data?.message || 'Failed to upgrade semesters. Please try again.');
     } finally {
       setUpgrading(false);
     }
@@ -361,6 +371,125 @@ const AdminHome = () => {
           />
         </div>
       </div>
+
+      {/* ── Upgrade Semesters Confirmation / Result Modal ── */}
+      {showUpgradeModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !upgrading && setShowUpgradeModal(false)}
+        >
+          <div
+            className="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                  upgradeResult ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                }`}>
+                  {upgradeResult ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    {upgradeResult ? 'Semester Upgrade Complete' : 'Upgrade All Semesters'}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {upgradeResult ? 'Promotion summary' : 'Bulk administrative action'}
+                  </p>
+                </div>
+              </div>
+              {!upgrading && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowUpgradeModal(false);
+                    if (upgradeResult) window.location.reload();
+                  }}
+                  aria-label="Close modal"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+
+            {upgradeResult ? (
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                    <p className="text-xl font-bold text-blue-700">{upgradeResult.upgraded ?? 0}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 mt-0.5">Upgraded</p>
+                  </div>
+                  <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+                    <p className="text-xl font-bold text-emerald-700">{upgradeResult.graduated ?? 0}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 mt-0.5">Graduated</p>
+                  </div>
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <p className="text-xl font-bold text-slate-800">{upgradeResult.errors ?? 0}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 mt-0.5">Errors</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowUpgradeModal(false);
+                    window.location.reload();
+                  }}
+                  className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer"
+                >
+                  Done & Refresh
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={confirmUpgradeSubmit} className="p-5 space-y-4">
+                <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3.5 text-xs leading-relaxed">
+                  <strong>Warning:</strong> This will promote ALL active students to their next semester and mark final-semester students as graduated. This action cannot be undone.
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Type <span className="font-mono font-bold text-slate-900">CONFIRM</span> to proceed
+                  </label>
+                  <input
+                    type="text"
+                    value={upgradeConfirmText}
+                    onChange={(e) => {
+                      setUpgradeConfirmText(e.target.value);
+                      setUpgradeError('');
+                    }}
+                    placeholder="CONFIRM"
+                    autoFocus
+                    className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {upgradeError && (
+                  <p className="text-xs font-medium text-red-600">{upgradeError}</p>
+                )}
+
+                <div className="flex gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={upgrading}
+                    onClick={() => setShowUpgradeModal(false)}
+                    className="flex-1 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={upgrading || upgradeConfirmText.trim() !== 'CONFIRM'}
+                    className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {upgrading && <Loader2 size={15} className="animate-spin" />}
+                    {upgrading ? 'Upgrading...' : 'Upgrade Now'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   );

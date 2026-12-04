@@ -1,315 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  X, Pencil, Trash2, Image, Plus, CalendarDays,
-  ChevronLeft, ChevronRight, AlertCircle
+  X, Pencil, Trash2, Image, Plus, CalendarDays, AlertCircle
 } from 'lucide-react';
-
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-// Local calendar date in YYYY-MM-DD (avoids UTC lag between midnight and 05:30 IST)
-const getLocalTodayString = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
-// Extract YYYY-MM-DD cleanly from either YYYY-MM-DD or ISO timestamps
-const toDateInputString = (value) => {
-  if (!value || typeof value !== 'string') return '';
-  const match = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (match) return `${match[1]}-${match[2]}-${match[3]}`;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return '';
-  const y = parsed.getFullYear();
-  const m = String(parsed.getMonth() + 1).padStart(2, '0');
-  const d = String(parsed.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
-// Format YYYY-MM-DD as "DD MMM YYYY" using local calendar date
-const formatDate = (dateString) => {
-  if (!dateString) return '';
-  const iso = toDateInputString(dateString);
-  if (iso) {
-    const [y, m, d] = iso.split('-').map(Number);
-    const localDate = new Date(y, m - 1, d);
-    return localDate.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-  }
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) return dateString;
-  return date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-};
-
-// Custom calendar modal picker that strictly disables all future dates on mobile & desktop
-const EventDatePicker = ({ value, onChange, maxDate, placeholder = 'Select event date', id }) => {
-  const [open, setOpen] = useState(false);
-
-  const todayStr = maxDate || getLocalTodayString();
-  const [maxYear, maxMonth, maxDay] = todayStr.split('-').map(Number);
-
-  const normalizedValue = toDateInputString(value);
-  const initialRefDate = (() => {
-    if (normalizedValue && normalizedValue <= todayStr) {
-      const [y, m] = normalizedValue.split('-').map(Number);
-      return { year: y, month: m - 1 };
-    }
-    return { year: maxYear, month: maxMonth - 1 };
-  })();
-
-  const [viewYear, setViewYear] = useState(initialRefDate.year);
-  const [viewMonth, setViewMonth] = useState(initialRefDate.month);
-
-  const openPicker = () => {
-    const target = normalizedValue && normalizedValue <= todayStr
-      ? normalizedValue.split('-').map(Number)
-      : [maxYear, maxMonth, maxDay];
-    setViewYear(target[0]);
-    setViewMonth(target[1] - 1);
-    setOpen(true);
-  };
-
-  const isAtMaxMonth = viewYear > maxYear || (viewYear === maxYear && viewMonth >= maxMonth - 1);
-  const minYear = Math.max(2000, maxYear - 25);
-  const years = [];
-  for (let y = maxYear; y >= minYear; y--) years.push(y);
-
-  const handlePrevMonth = () => {
-    if (viewMonth === 0) {
-      if (viewYear > minYear) {
-        setViewYear((y) => y - 1);
-        setViewMonth(11);
-      }
-    } else {
-      setViewMonth((m) => m - 1);
-    }
-  };
-
-  const handleNextMonth = () => {
-    if (isAtMaxMonth) return;
-    if (viewMonth === 11) {
-      const nextY = viewYear + 1;
-      if (nextY <= maxYear) {
-        setViewYear(nextY);
-        setViewMonth(0);
-      }
-    } else {
-      setViewMonth((m) => m + 1);
-    }
-  };
-
-  const handleYearChange = (e) => {
-    const chosenYear = Number(e.target.value);
-    setViewYear(chosenYear);
-    if (chosenYear === maxYear && viewMonth > maxMonth - 1) {
-      setViewMonth(maxMonth - 1);
-    }
-  };
-
-  const handleMonthChange = (e) => {
-    const chosenMonth = Number(e.target.value);
-    if (viewYear === maxYear && chosenMonth > maxMonth - 1) return;
-    setViewMonth(chosenMonth);
-  };
-
-  const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-  const selectDate = (isoDate) => {
-    if (!isoDate || isoDate > todayStr) return;
-    onChange(isoDate);
-    setOpen(false);
-  };
-
-  return (
-    <>
-      <button
-        id={id}
-        type="button"
-        onClick={openPicker}
-        className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 hover:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition flex items-center justify-between gap-2 text-left cursor-pointer"
-      >
-        <span className={normalizedValue ? 'text-slate-800 font-medium' : 'text-slate-400'}>
-          {normalizedValue ? formatDate(normalizedValue) : placeholder}
-        </span>
-        <CalendarDays size={16} className="text-blue-600 flex-shrink-0" />
-      </button>
-
-      {open && (
-        <div
-          className="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            className="bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-              <div>
-                <p className="text-sm font-bold leading-tight">Select Event Date</p>
-                <p className="text-[11px] text-slate-300 mt-0.5">
-                  Max allowed: {formatDate(todayStr)} (Today)
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close calendar"
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Month & Year Controls */}
-            <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={handlePrevMonth}
-                disabled={viewYear <= minYear && viewMonth === 0}
-                aria-label="Previous month"
-                className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronLeft size={16} />
-              </button>
-
-              <div className="flex items-center gap-1.5 flex-1 justify-center">
-                <select
-                  value={viewMonth}
-                  onChange={handleMonthChange}
-                  aria-label="Select month"
-                  className="border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                >
-                  {MONTHS.map((mName, idx) => {
-                    const isFutureMonth = viewYear === maxYear && idx > maxMonth - 1;
-                    return (
-                      <option key={mName} value={idx} disabled={isFutureMonth}>
-                        {mName}
-                      </option>
-                    );
-                  })}
-                </select>
-                <select
-                  value={viewYear}
-                  onChange={handleYearChange}
-                  aria-label="Select year"
-                  className="border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                >
-                  {years.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNextMonth}
-                disabled={isAtMaxMonth}
-                aria-label="Next month"
-                className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-
-            {/* Weekday Header */}
-            <div className="grid grid-cols-7 gap-1 px-4 pt-2 pb-1 text-center">
-              {WEEKDAYS.map((wd) => (
-                <div key={wd} className="text-[11px] font-semibold text-slate-400 py-1">
-                  {wd}
-                </div>
-              ))}
-            </div>
-
-            {/* Calendar Days */}
-            <div className="grid grid-cols-7 gap-1 px-4 pb-3">
-              {Array.from({ length: firstDayOfMonth }).map((_, idx) => (
-                <div key={`empty-${idx}`} className="h-9" />
-              ))}
-              {Array.from({ length: daysInMonth }).map((_, idx) => {
-                const dayNum = idx + 1;
-                const cellIso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-                const isFuture = cellIso > todayStr;
-                const isToday = cellIso === todayStr;
-                const isSelected = cellIso === normalizedValue;
-
-                return (
-                  <button
-                    key={cellIso}
-                    type="button"
-                    disabled={isFuture}
-                    aria-disabled={isFuture}
-                    onClick={() => selectDate(cellIso)}
-                    className={`h-9 w-full rounded-lg text-xs font-semibold transition flex items-center justify-center ${
-                      isFuture
-                        ? 'text-slate-300 bg-slate-50/70 cursor-not-allowed pointer-events-none opacity-60'
-                        : isSelected
-                          ? 'bg-blue-600 text-white shadow-sm cursor-pointer'
-                          : isToday
-                            ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-500 hover:bg-blue-100 cursor-pointer'
-                            : 'text-slate-700 hover:bg-slate-100 hover:text-blue-700 cursor-pointer'
-                    }`}
-                  >
-                    {dayNum}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Footer */}
-            <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => selectDate(todayStr)}
-                className="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
-              >
-                Select Today
-              </button>
-              <div className="flex items-center gap-2">
-                {normalizedValue && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onChange('');
-                      setOpen(false);
-                    }}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-700 px-2.5 py-1.5 rounded-lg hover:bg-slate-200/60 transition cursor-pointer"
-                  >
-                    Clear
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
-};
+import DatePickerField from '../../components/DatePickerField';
+import {
+  getLocalTodayString,
+  toDateInputString,
+  formatDisplayDate as formatDate,
+} from '../../utils/dateUtils';
 
 const HandleGallery = () => {
   const [title, setTitle]           = useState('');
@@ -588,7 +286,7 @@ const HandleGallery = () => {
             <label className="block text-sm font-semibold text-slate-700 mb-1.5">
               Event Date <span className="text-red-500">*</span>
             </label>
-            <EventDatePicker
+            <DatePickerField
               id="gallery-event-date"
               value={date}
               onChange={(val) => {
@@ -596,7 +294,9 @@ const HandleGallery = () => {
                 setFormError('');
               }}
               maxDate={today}
+              labelTitle="Select Event Date"
               placeholder="Select past or today's date"
+              showClearButton
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Only completed events up to today ({formatDate(today)}) can be added
@@ -774,7 +474,7 @@ const HandleGallery = () => {
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Event Date <span className="text-red-500">*</span>
                 </label>
-                <EventDatePicker
+                <DatePickerField
                   id="gallery-edit-event-date"
                   value={editDate}
                   onChange={(val) => {
@@ -782,7 +482,9 @@ const HandleGallery = () => {
                     setEditError('');
                   }}
                   maxDate={today}
+                  labelTitle="Select Event Date"
                   placeholder="Select past or today's date"
+                  showClearButton
                 />
               </div>
 

@@ -2,7 +2,8 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Eye, EyeOff, CheckCircle, AlertCircle, Info, Upload, X, User, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import DatePickerField from './DatePickerField';
+import { getLocalTodayString, toDateInputString } from '../utils/dateUtils';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers — defined OUTSIDE component (prevents re-mount / cursor-loss bug)
@@ -92,6 +93,9 @@ const validateAll = (formData, mode, deptType) => {
   req('enrollmentNum', 'Enrollment Number');
   req('name',          'Full Name');
   req('dob',           'Date of Birth');
+  if (formData.dob && formData.dob > getLocalTodayString()) {
+    errors.dob = 'Date of birth cannot be in the future.';
+  }
   req('gender',        'Gender');
   req('category',      'Category');
   req('email',         'Email');
@@ -202,7 +206,7 @@ const validateAll = (formData, mode, deptType) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const StudentForm = ({ initialData = null, mode = 'add', onSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const navigate                        = useNavigate();
+
   const [departments, setDepartments]   = useState([]);
   const [allSemesters, setAllSemesters] = useState([]);
   const [filteredSemesters, setFilteredSemesters] = useState([]);
@@ -295,7 +299,7 @@ const StudentForm = ({ initialData = null, mode = 'add', onSuccess }) => {
         ...initialData,
         department: initialData.department?._id || initialData.department || '',
         semesterID: initialData.semesterID?._id  || initialData.semesterID  || '',
-        dob:        initialData.dob ? new Date(initialData.dob).toISOString().split('T')[0] : '',
+        dob:        toDateInputString(initialData.dob),
         password:   '',
         bachelorGrade: initialData.bachelorGrade || '',
       });
@@ -425,7 +429,7 @@ const StudentForm = ({ initialData = null, mode = 'add', onSuccess }) => {
       setFormData(prev => ({ ...prev, profilePicture: data.url }));
     } catch (err) {
       console.error(err);
-      alert('Profile picture upload failed. Please try again.');
+      setError('Profile picture upload failed. Please try again.');
       setPicPreview(null);
       setFormData(prev => ({ ...prev, profilePicture: '' }));
     } finally { setUploading(false); }
@@ -458,6 +462,7 @@ const StudentForm = ({ initialData = null, mode = 'add', onSuccess }) => {
         setFieldErrors(prev => ({ ...prev, enrollmentNum: 'Failed to generate a new number.' }));
       }
     } catch (err) {
+      console.error('Enrollment refresh error:', err);
       setFieldErrors(prev => ({ ...prev, enrollmentNum: 'Server error. Could not refresh.' }));
     } finally {
       setGeneratingEnroll(false);
@@ -694,8 +699,8 @@ const StudentForm = ({ initialData = null, mode = 'add', onSuccess }) => {
         </Field>
         <Field label="Date of Birth" required error={fe.dob}>
           <div data-field-error={fe.dob ? true : undefined}>
-            <input type="date" name="dob" value={formData.dob} onChange={handleChange}
-              className={inputClass('dob', fe)} max={new Date().toISOString().split('T')[0]} />
+            <DatePickerField id="student-dob" value={formData.dob} minDate="1950-01-01" maxDate={getLocalTodayString()} showTodayButton={false} labelTitle="Select Date of Birth" placeholder="Select date of birth" onChange={(val) => setFormData(prev => ({ ...prev, dob: val }))} className={inputClass('dob', fe)} />
+
           </div>
         </Field>
         <Field label="Gender" required error={fe.gender}>

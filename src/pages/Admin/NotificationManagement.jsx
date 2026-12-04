@@ -55,7 +55,7 @@ const NotificationManagement = () => {
   const handleFileChange = (e) => {
     const newFiles = Array.from(e.target.files);
     const total = formData.attachments.length + newFiles.length;
-    if (total > 5) { alert(`Max 5 files. You have ${formData.attachments.length} already.`); return; }
+    if (total > 5) { setError(`Max 5 files allowed. You already have ${formData.attachments.length}.`); return; }
     setFormData(prev => ({ ...prev, attachments: [...prev.attachments, ...newFiles] }));
   };
 
@@ -94,7 +94,7 @@ const NotificationManagement = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       setNotifications(prev => prev.filter(n => n._id !== id));
-    } catch { alert('Failed to delete'); }
+    } catch { setError('Failed to delete notification.'); }
   };
 
   const selectedDeptName = departments.find(d => d._id === selectedDept)?.name;
@@ -105,8 +105,8 @@ const NotificationManagement = () => {
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <Bell size={20} className="text-amber-600" />
+          <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+            <Bell size={20} className="text-blue-600" />
           </div>
           <div>
             <h1 className="text-xl md:text-2xl font-bold text-slate-800">Notification Center</h1>
@@ -115,13 +115,31 @@ const NotificationManagement = () => {
         </div>
         {selectedDept && (
           <button
-            onClick={() => setShowModal(true)}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
+            onClick={() => { setError(''); setSuccess(''); setShowModal(true); }}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer"
           >
             <Plus size={16} /> Send Notification
           </button>
         )}
       </div>
+
+      {/* ── Status Banners (outside modal) ── */}
+      {error && !showModal && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError('')} className="text-red-500 hover:text-red-700 p-1 rounded-lg cursor-pointer">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+      {success && !showModal && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-2">
+          <span>{success}</span>
+          <button type="button" onClick={() => setSuccess('')} className="text-emerald-600 hover:text-emerald-800 p-1 rounded-lg cursor-pointer">
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* ── Department Cards ── */}
       <div>

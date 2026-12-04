@@ -41,7 +41,7 @@ const StudentManagement = () => {
             </button>
             <button
               onClick={handleAddClick}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer"
             >
               <Plus size={16} /> Add New
             </button>

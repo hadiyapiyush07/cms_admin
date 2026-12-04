@@ -348,12 +348,14 @@ const downloadIDCardPDF = async (student) => {
 
 // ── ID Card Preview Modal ───────────────────────────────────────────────────
 const IDCardModal = ({ student, onClose }) => {
+  const [dlError, setDlError] = useState('');
   const [downloading, setDownloading] = useState(false);
 
   const handleDownload = async () => {
     setDownloading(true);
+    setDlError('');
     try { await downloadIDCardPDF(student); }
-    catch (err) { console.error(err); alert('Download failed. Please try again.'); }
+    catch (err) { console.error(err); setDlError('Download failed. Please try again.'); }
     finally { setDownloading(false); }
   };
 
@@ -377,6 +379,11 @@ const IDCardModal = ({ student, onClose }) => {
 
         {/* Card Preview — matches PDF layout cleanly on mobile & desktop */}
         <div className="p-4 sm:p-6 overflow-y-auto">
+          {dlError && (
+            <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-xs font-medium">
+              {dlError}
+            </div>
+          )}
           <div className="rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-white">
 
             {/* Top header bar */}
@@ -577,7 +584,7 @@ const StudentList = ({ onEdit }) => {
       const label = getFilterLabel(isAll);
       if (type === 'pdf') await downloadStudentPDF(activeFilters, label);
       else                await downloadStudentExcel(activeFilters, label, departments, semesters);
-    } catch (err) { console.error('Download error:', err); alert('Download failed. Please try again.'); }
+    } catch (err) { console.error('Download error:', err); setError('Download failed. Please try again.'); }
     finally { setDownloading(prev => ({ ...prev, [key]: false })); }
   };
 

@@ -28,7 +28,7 @@ const Field = ({ label, value, badge }) => (
 
 const Section = ({ title, children }) => (
   <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
-    <h4 className="text-xs font-bold uppercase tracking-wide mb-3 text-purple-700">{title}</h4>
+    <h4 className="text-xs font-bold uppercase tracking-wide mb-3 text-blue-700">{title}</h4>
     {children}
   </div>
 );
@@ -68,15 +68,15 @@ const ProfessorViewModal = ({ professor, onClose }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             {/* Profile banner — full width */}
-            <div className="md:col-span-2 bg-gradient-to-br from-purple-700 to-purple-950 text-white rounded-2xl p-5">
+            <div className="md:col-span-2 bg-gradient-to-br from-slate-900 via-blue-900 to-blue-950 text-white rounded-2xl p-5">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="w-16 h-16 bg-white text-purple-700 rounded-2xl flex items-center justify-center text-2xl font-bold flex-shrink-0 shadow-lg">
+                <div className="w-16 h-16 bg-white text-blue-800 rounded-2xl flex items-center justify-center text-2xl font-bold flex-shrink-0 shadow-lg">
                   {professor.name?.charAt(0) || 'P'}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xl font-bold">{professor.name}</h2>
-                  <p className="text-purple-200 text-sm mt-0.5">{professor.email}</p>
-                  <p className="text-purple-200 text-sm">{professor.contactNumber}</p>
+                  <p className="text-blue-200 text-sm mt-0.5">{professor.email}</p>
+                  <p className="text-blue-200 text-sm">{professor.contactNumber}</p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className="bg-white/20 text-xs font-semibold px-3 py-1 rounded-full">
                       {professor.department?.name || 'No Department'}
@@ -123,11 +123,11 @@ const ProfessorViewModal = ({ professor, onClose }) => {
             <Section title="Statistics">
               <div className="grid grid-cols-2 gap-3 mt-1">
                 <div className="bg-white rounded-xl p-3 text-center border border-slate-100">
-                  <div className="text-2xl font-bold text-purple-600">{professor.coursesTaught?.length || 0}</div>
+                  <div className="text-2xl font-bold text-blue-700">{professor.coursesTaught?.length || 0}</div>
                   <div className="text-xs text-slate-500 mt-0.5">Subjects Taught</div>
                 </div>
                 <div className="bg-white rounded-xl p-3 text-center border border-slate-100">
-                  <div className="text-2xl font-bold text-purple-600">{professor.experience || 0}</div>
+                  <div className="text-2xl font-bold text-blue-700">{professor.experience || 0}</div>
                   <div className="text-xs text-slate-500 mt-0.5">Years Experience</div>
                 </div>
               </div>
@@ -178,7 +178,7 @@ const ProfessorViewModal = ({ professor, onClose }) => {
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-100 flex justify-end flex-shrink-0">
           <button onClick={onClose}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95">
+            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95 cursor-pointer">
             Close
           </button>
         </div>

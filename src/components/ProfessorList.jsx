@@ -246,7 +246,7 @@ const ProfessorList = ({ onEdit }) => {
       else                await downloadProfessorExcel(activeFilters, label, departments);
     } catch (err) {
       console.error('Download error:', err);
-      alert('Download failed. Please try again.');
+      setError('Download failed. Please try again.');
     } finally {
       setDownloading(prev => ({ ...prev, [key]: false }));
     }

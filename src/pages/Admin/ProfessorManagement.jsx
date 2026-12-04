@@ -18,8 +18,8 @@ const ProfessorManagement = () => {
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <GraduationCap size={20} className="text-purple-600" />
+          <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+            <GraduationCap size={20} className="text-blue-600" />
           </div>
           <div>
             <h1 className="text-xl md:text-2xl font-bold text-slate-800">Professor Management</h1>
@@ -32,7 +32,7 @@ const ProfessorManagement = () => {
         {view === 'list' ? (
           <button
             onClick={handleAddClick}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer"
           >
             <Plus size={16} /> Add Professor
           </button>
