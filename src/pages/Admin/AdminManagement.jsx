@@ -1,24 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../../axiosConfig';
-import { ShieldCheck, Plus, X, Loader2, Check, Eye, EyeOff, Mail, Building2 } from 'lucide-react';
+import {
+  ShieldCheck, Plus, X, Loader2, Check, Eye, EyeOff,
+  Mail, Building2, Pencil, Phone, AlertCircle, CheckCircle2
+} from 'lucide-react';
+
+const EMPTY_FORM = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '',
+  phone: '',
+  role: 'DepartmentAdmin',
+  department: '',
+  isActive: true,
+};
+
+const getCurrentAdminId = () => {
+  try {
+    const raw = localStorage.getItem('adminData');
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed?.id || parsed?._id || null;
+  } catch {
+    return null;
+  }
+};
 
 const AdminManagement = () => {
   const [admins, setAdmins] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
-  // Form state
+  // Shared Add / Edit Form state
   const [showForm, setShowForm] = useState(false);
+  const [editingAdmin, setEditingAdmin] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    firstName: '', lastName: '', email: '', password: '', phone: '', role: 'DepartmentAdmin', department: ''
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
+
+  const currentAdminId = getCurrentAdminId();
 
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (!successMsg) return;
+    const t = setTimeout(() => setSuccessMsg(''), 4000);
+    return () => clearTimeout(t);
+  }, [successMsg]);
 
   const fetchData = async () => {
     try {
@@ -37,8 +69,46 @@ const AdminManagement = () => {
     }
   };
 
+  const openAddForm = () => {
+    setError('');
+    setSuccessMsg('');
+    setEditingAdmin(null);
+    setFormData(EMPTY_FORM);
+    setShowPassword(false);
+    setShowForm(true);
+  };
+
+  const openEditForm = (admin) => {
+    setError('');
+    setSuccessMsg('');
+    setEditingAdmin(admin);
+    setFormData({
+      firstName: admin.firstName || '',
+      lastName: admin.lastName || '',
+      email: admin.email || '',
+      password: '',
+      phone: admin.phone || '',
+      role: admin.role || 'DepartmentAdmin',
+      department: admin.department?._id || admin.department || '',
+      isActive: admin.isActive !== undefined ? admin.isActive : true,
+    });
+    setShowPassword(false);
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingAdmin(null);
+    setFormData(EMPTY_FORM);
+    setShowPassword(false);
+  };
+
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -46,23 +116,40 @@ const AdminManagement = () => {
     try {
       setSubmitting(true);
       setError('');
+      setSuccessMsg('');
 
-      const payload = { ...formData };
-      if (payload.role === 'SuperAdmin') delete payload.department;
+      const payload = {
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        role: formData.role,
+        department: formData.role === 'SuperAdmin' ? null : formData.department,
+        isActive: formData.isActive,
+      };
 
-      const res = await axios.post('/admin/admins', payload);
+      if (formData.password && formData.password.trim() !== '') {
+        payload.password = formData.password;
+      }
+
+      const res = editingAdmin
+        ? await axios.put(`/admin/admins/${editingAdmin._id}`, payload)
+        : await axios.post('/admin/admins', payload);
 
       if (res.data.success) {
-        setShowForm(false);
-        setFormData({ firstName: '', lastName: '', email: '', password: '', phone: '', role: 'DepartmentAdmin', department: '' });
+        const savedAction = editingAdmin ? 'updated' : 'created';
+        closeForm();
+        setSuccessMsg(`Admin ${savedAction} successfully.`);
         fetchData();
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to create admin');
+      setError(err.response?.data?.message || `Failed to ${editingAdmin ? 'update' : 'create'} admin`);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const isEditingSelf = Boolean(editingAdmin && currentAdminId && editingAdmin._id === currentAdminId);
 
   if (loading) return (
     <div className="flex justify-center items-center h-64">
@@ -84,11 +171,11 @@ const AdminManagement = () => {
           </div>
           <div className="min-w-0">
             <h1 className="text-xl md:text-2xl font-bold text-slate-800">Admin Management</h1>
-            <p className="text-slate-500 text-xs mt-0.5">Manage system administrators and their department access</p>
+            <p className="text-slate-500 text-xs mt-0.5">Manage system administrators, permissions, and password resets</p>
           </div>
         </div>
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => (showForm ? closeForm() : openAddForm())}
           className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap flex-shrink-0 w-full sm:w-auto cursor-pointer"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}
@@ -97,16 +184,31 @@ const AdminManagement = () => {
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-100">
-          {error}
+        <div className="bg-red-50 text-red-700 p-3.5 rounded-xl text-sm border border-red-200 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2"><AlertCircle size={16} className="flex-shrink-0" /> {error}</span>
+          <button type="button" onClick={() => setError('')} className="text-red-500 hover:text-red-700"><X size={15} /></button>
         </div>
       )}
 
-      {/* ── Add Admin Form ── */}
+      {successMsg && (
+        <div className="bg-emerald-50 text-emerald-700 p-3.5 rounded-xl text-sm border border-emerald-200 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2"><CheckCircle2 size={16} className="flex-shrink-0" /> {successMsg}</span>
+          <button type="button" onClick={() => setSuccessMsg('')} className="text-emerald-600 hover:text-emerald-800"><X size={15} /></button>
+        </div>
+      )}
+
+      {/* ── Add / Edit Admin Form ── */}
       {showForm && (
         <form onSubmit={handleSubmit} className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="md:col-span-2">
-            <h3 className="font-bold text-slate-700 border-b border-slate-100 pb-2.5">Add New Admin</h3>
+          <div className="md:col-span-2 flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 className="font-bold text-slate-800">
+              {editingAdmin ? `Edit Admin — ${editingAdmin.firstName} ${editingAdmin.lastName}` : 'Add New Admin'}
+            </h3>
+            {editingAdmin && (
+              <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
+                Leave password blank to keep existing
+              </span>
+            )}
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1">First Name *</label>
@@ -121,13 +223,29 @@ const AdminManagement = () => {
             <input required type="email" name="email" value={formData.email} onChange={handleInputChange} className="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="admin@college.edu" />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1">Password *</label>
+            <label className="block text-xs font-semibold text-slate-500 mb-1">Phone</label>
+            <input type="text" name="phone" value={formData.phone} onChange={handleInputChange} className="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Optional contact number" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1">
+              {editingAdmin ? 'New Password (optional, min 8 chars)' : 'Password *'}
+            </label>
             <div className="relative">
-              <input required type={showPassword ? "text" : "password"} name="password" value={formData.password} onChange={handleInputChange} className="w-full p-2.5 border border-slate-200 rounded-xl text-sm pr-10 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••" minLength="8" />
+              <input
+                required={!editingAdmin}
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+                className="w-full p-2.5 border border-slate-200 rounded-xl text-sm pr-10 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder={editingAdmin ? 'Leave blank to keep current password' : 'Min 8 characters'}
+                minLength="8"
+              />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -135,7 +253,15 @@ const AdminManagement = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1">Role *</label>
-            <select required name="role" value={formData.role} onChange={handleInputChange} className="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select
+              required
+              name="role"
+              value={formData.role}
+              onChange={handleInputChange}
+              disabled={isEditingSelf}
+              title={isEditingSelf ? 'You cannot change your own role' : undefined}
+              className="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+            >
               <option value="DepartmentAdmin">Department Admin</option>
               <option value="SuperAdmin">Super Admin</option>
             </select>
@@ -149,16 +275,42 @@ const AdminManagement = () => {
               </select>
             </div>
           )}
-          <div className="md:col-span-2 flex justify-end mt-2">
-            <button disabled={submitting} type="submit" className="w-full sm:w-auto justify-center bg-slate-900 text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-slate-800 disabled:opacity-70 transition cursor-pointer">
+          {editingAdmin && (
+            <div className="flex items-center pt-5">
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  name="isActive"
+                  checked={formData.isActive}
+                  onChange={handleInputChange}
+                  disabled={isEditingSelf}
+                  className="w-4 h-4 accent-blue-600 rounded disabled:opacity-60"
+                />
+                <span className="text-sm font-medium text-slate-700">Account Active</span>
+              </label>
+            </div>
+          )}
+          <div className="md:col-span-2 flex justify-end gap-2 mt-2">
+            <button
+              type="button"
+              onClick={closeForm}
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              disabled={submitting}
+              type="submit"
+              className="w-full sm:w-auto justify-center bg-blue-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-blue-700 disabled:opacity-70 transition cursor-pointer"
+            >
               {submitting ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-              Create Admin
+              {editingAdmin ? 'Save Changes' : 'Create Admin'}
             </button>
           </div>
         </form>
       )}
 
-      {/* ── Mobile Card View (all details visible cleanly, zero clipping) ── */}
+      {/* ── Mobile Card View ── */}
       <div className="md:hidden space-y-3">
         {admins.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center text-slate-500 text-sm">
@@ -199,10 +351,26 @@ const AdminManagement = () => {
                   <Mail size={14} className="text-slate-400 flex-shrink-0 mt-0.5" />
                   <span className="break-all font-medium">{admin.email}</span>
                 </div>
+                {admin.phone && (
+                  <div className="flex items-center gap-2 text-slate-600">
+                    <Phone size={14} className="text-slate-400 flex-shrink-0" />
+                    <span>{admin.phone}</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-2 text-slate-600">
                   <Building2 size={14} className="text-slate-400 flex-shrink-0" />
                   <span>{admin.department ? admin.department.name : 'All Departments'}</span>
                 </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => openEditForm(admin)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer"
+                >
+                  <Pencil size={13} /> Edit / Reset Password
+                </button>
               </div>
             </div>
           );
@@ -220,6 +388,7 @@ const AdminManagement = () => {
                 <th className="p-4">Role</th>
                 <th className="p-4">Department</th>
                 <th className="p-4">Status</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -236,10 +405,19 @@ const AdminManagement = () => {
                   <td className="p-4">
                     {admin.isActive ? <span className="text-emerald-600 font-medium text-xs bg-emerald-50 px-2 py-1 rounded">Active</span> : <span className="text-red-600 font-medium text-xs bg-red-50 px-2 py-1 rounded">Inactive</span>}
                   </td>
+                  <td className="p-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(admin)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer"
+                    >
+                      <Pencil size={13} /> Edit
+                    </button>
+                  </td>
                 </tr>
               ))}
               {admins.length === 0 && (
-                <tr><td colSpan="5" className="p-8 text-center text-slate-500">No admins found.</td></tr>
+                <tr><td colSpan="6" className="p-8 text-center text-slate-500">No admins found.</td></tr>
               )}
             </tbody>
           </table>

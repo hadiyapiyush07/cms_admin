@@ -27,6 +27,8 @@ const AdminSignIn = () => {
 
   useEffect(() => {
     setTimeout(() => setShow(true), 100);
+    // Warm up Render backend while user enters credentials
+    fetch("https://cms-backend-wl7u.onrender.com/api/test").catch(() => {});
   }, []);
 
   const validate = () => {
@@ -55,17 +57,14 @@ const AdminSignIn = () => {
 
     try {
       const endpoint = "https://cms-backend-wl7u.onrender.com/api/auth/admin/login";
-      const payload = { email, password };
-
-      console.log("📡 Sending request to:", endpoint);
-      console.log("📦 Payload:", payload);
+      const payload = { email: email.trim(), password };
 
       const response = await axios.post(endpoint, payload, {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        timeout: 10000
+        timeout: 45000
       });
 
       console.log("✅ Response received:", response.data);

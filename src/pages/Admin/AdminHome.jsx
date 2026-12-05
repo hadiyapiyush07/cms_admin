@@ -80,9 +80,18 @@ const ActionCard = ({ title, description, icon: Icon, onClick, disabled = false,
 
 // ── Main Component ─────────────────────────────────────────────────────────
 
+const getInitialAdminData = () => {
+  try {
+    const storedData = localStorage.getItem('adminData');
+    return storedData ? JSON.parse(storedData) : null;
+  } catch {
+    return null;
+  }
+};
+
 const AdminHome = () => {
-  const [adminData, setAdminData] = useState(null);
-  const [loading, setLoading]     = useState(true);
+  const [adminData, setAdminData] = useState(getInitialAdminData);
+  const [loading, setLoading]     = useState(() => !getInitialAdminData());
   const [upgrading, setUpgrading] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal]     = useState(false);
   const [upgradeConfirmText, setUpgradeConfirmText] = useState('');
@@ -92,9 +101,11 @@ const AdminHome = () => {
 
   const loadAdminData = useCallback(async () => {
     try {
-      setLoading(true);
       const storedData = localStorage.getItem('adminData');
-      if (storedData) setAdminData(JSON.parse(storedData));
+      if (storedData) {
+        setAdminData(JSON.parse(storedData));
+        setLoading(false);
+      }
 
       const token = localStorage.getItem('authToken');
       if (token) {

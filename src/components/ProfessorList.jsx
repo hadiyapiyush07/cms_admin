@@ -1,7 +1,6 @@
 // src/cms_admin/components/ProfessorList.jsx
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import * as XLSX from 'xlsx';
 import ProfessorViewModal from './ProfessorViewModal';
 import {
   Search, ChevronLeft, ChevronRight, Eye, Pencil, Trash2,
@@ -39,6 +38,7 @@ const buildProfessorRows = (professors) =>
 
 // ── Download Excel ──────────────────────────────────────────────────────────
 const downloadProfessorExcel = async (filters, label, departments) => {
+  const XLSX = await import('xlsx');
   const professors = await fetchAllProfessorsForReport(filters);
   const rows       = buildProfessorRows(professors);
 

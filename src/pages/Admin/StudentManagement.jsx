@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import StudentForm from '../../components/StudentForm';
 import StudentList from '../../components/StudentList';
-import StudentBulkUpload from '../../components/StudentBulkUpload';
 import { Plus, ArrowLeft, Users, UploadCloud } from 'lucide-react';
+
+const StudentBulkUpload = lazy(() => import('../../components/StudentBulkUpload'));
 
 const StudentManagement = () => {
   const [view, setView]             = useState('list'); // 'list', 'form', 'bulk'
@@ -66,7 +67,11 @@ const StudentManagement = () => {
             onSuccess={handleFormSuccess}
           />
         )}
-        {view === 'bulk' && <StudentBulkUpload onSuccess={handleFormSuccess} />}
+        {view === 'bulk' && (
+          <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Loading bulk upload tool...</div>}>
+            <StudentBulkUpload onSuccess={handleFormSuccess} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

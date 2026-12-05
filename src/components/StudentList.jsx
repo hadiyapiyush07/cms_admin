@@ -1,7 +1,6 @@
 // src/cms_admin/components/StudentList.jsx
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import * as XLSX from 'xlsx';
 import StudentViewModal from './StudentViewModal';
 import {
   Search, ChevronLeft, ChevronRight, Eye, Pencil, Trash2,
@@ -40,6 +39,7 @@ const buildStudentRows = (students) =>
   }));
 
 const downloadStudentExcel = async (filters, label, departments, semesters) => {
+  const XLSX = await import('xlsx');
   const students = await fetchAllStudentsForReport(filters);
   const rows     = buildStudentRows(students);
   const wb  = XLSX.utils.book_new();
