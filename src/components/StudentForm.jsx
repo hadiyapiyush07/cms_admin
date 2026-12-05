@@ -490,7 +490,7 @@ const StudentForm = ({ initialData = null, mode = 'add', onSuccess }) => {
         : `https://cms-backend-wl7u.onrender.com/api/admin/students/${initialData._id}`;
       const method = mode === 'add' ? axios.post : axios.put;
       const submitData = { ...formData };
-      if (mode === 'edit' && !submitData.password) delete submitData.password;
+      if (mode === 'edit' && (!submitData.password || !submitData.password.trim())) delete submitData.password;
       // Clear bachelor fields if not a master program
       if (!isMaster) {
         submitData.bachelorDegree         = '';
