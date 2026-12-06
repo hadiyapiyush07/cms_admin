@@ -531,6 +531,7 @@ const StudentList = ({ onEdit }) => {
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
     (async () => {
       setLoading(true); setError('');
       try {
@@ -543,7 +544,8 @@ const StudentList = ({ onEdit }) => {
           ...(searchTerm   && { search:     searchTerm    }),
         });
         const response = await axios.get(`https://cms-backend-wl7u.onrender.com/api/admin/students?${params}`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
         });
         if (response.data.success) {
           const sorted = response.data.data.sort((a, b) => {
@@ -556,9 +558,15 @@ const StudentList = ({ onEdit }) => {
           setTotalPages(response.data.pages);
           setTotalStudents(response.data.total || response.data.data.length);
         } else { setError('Failed to load students.'); }
-      } catch (err) { setError(err.response?.data?.message || 'Error fetching students.'); }
-      finally { setLoading(false); }
+      } catch (err) {
+        if (axios.isCancel(err) || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
+        setError(err.response?.data?.message || 'Error fetching students.');
+      }
+      finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
     })();
+    return () => controller.abort();
   }, [page, selectedDept, selectedSem, selectedDiv, searchTerm]);
 
   const getFilterLabel = (isAll) => {

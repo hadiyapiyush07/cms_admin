@@ -203,6 +203,7 @@ const ProfessorList = ({ onEdit }) => {
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
     (async () => {
       setLoading(true); setError('');
       try {
@@ -213,16 +214,23 @@ const ProfessorList = ({ onEdit }) => {
           ...(searchTerm   && { search:     searchTerm   }),
         });
         const response = await axios.get(`https://cms-backend-wl7u.onrender.com/api/professor?${params}`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
         });
         if (response.data.success) {
           setProfessors(response.data.data);
           setTotalPages(response.data.pages);
           setTotalProfessors(response.data.total || response.data.data.length);
         } else { setError('Failed to load professors.'); }
-      } catch (err) { setError(err.response?.data?.message || 'Error fetching professors.'); }
-      finally { setLoading(false); }
+      } catch (err) {
+        if (axios.isCancel(err) || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
+        setError(err.response?.data?.message || 'Error fetching professors.');
+      }
+      finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
     })();
+    return () => controller.abort();
   }, [page, selectedDept, searchTerm]);
 
   const getFilterLabel = (isAll) => {

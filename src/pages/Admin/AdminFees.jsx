@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -6,7 +6,6 @@ import {
   IndianRupee, TrendingUp, AlertCircle, Users,
   FileText, FileSpreadsheet, Download, Loader2
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 
 // ─── Install these two packages if not already installed ───────────────────
 // npm install jspdf jspdf-autotable xlsx
@@ -67,7 +66,7 @@ const buildRows = (students, formatter = fmt) =>
 
 // ── Download Excel (.xlsx) ─────────────────────────────────────────────────
 const downloadExcel = async (filters, summary, label) => {
-  // Uses XLSX statically imported at top of file
+  const XLSX = await import('xlsx');
 
   const students = await fetchAllStudentsForReport(filters);
   const rows     = buildRows(students);
@@ -282,14 +281,26 @@ const AdminFees = () => {
 
   const [filters, setFilters]         = useState({ department: '', semester: '', search: '' });
   const [searchInput, setSearchInput] = useState('');
-  const [pagination, setPagination]   = useState({ page: 1, total: 0, pages: 0 });
+  const [page, setPage]               = useState(1);
+  const [paginationMeta, setPaginationMeta] = useState({ total: 0, pages: 0 });
 
   // Download states
   const [downloading, setDownloading] = useState({ pdf: false, excel: false, pdfAll: false, excelAll: false });
 
-  const searchDebounce  = useRef(null);
-  const filterDebounce  = useRef(null);
-  const summaryDebounce = useRef(null);
+  const searchFirstRender = useRef(true);
+  const studentsAbortRef  = useRef(null);
+  const summaryAbortRef   = useRef(null);
+  const studentsReqIdRef  = useRef(0);
+  const summaryReqIdRef   = useRef(0);
+
+  const adminUser = useMemo(() => {
+    try {
+      const raw = localStorage.getItem('adminData');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -300,24 +311,30 @@ const AdminFees = () => {
   useEffect(() => { fetchDepartmentsSemesters(); }, []);
 
   useEffect(() => {
-    if (filterDebounce.current) clearTimeout(filterDebounce.current);
-    filterDebounce.current = setTimeout(() => {
-      setFilters(prev => ({ ...prev, search: searchInput }));
+    if (searchFirstRender.current) {
+      searchFirstRender.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      setPage(1);
+      setFilters(prev => (prev.search === searchInput ? prev : { ...prev, search: searchInput }));
     }, 300);
-    return () => clearTimeout(filterDebounce.current);
+    return () => clearTimeout(timer);
   }, [searchInput]);
 
   useEffect(() => {
-    if (searchDebounce.current) clearTimeout(searchDebounce.current);
-    searchDebounce.current = setTimeout(() => { fetchStudents(); }, 300);
-    return () => clearTimeout(searchDebounce.current);
-  }, [filters, pagination.page]);
+    fetchStudents(page, filters);
+    return () => {
+      studentsAbortRef.current?.abort();
+    };
+  }, [filters.department, filters.semester, filters.search, page]);
 
   useEffect(() => {
-    if (summaryDebounce.current) clearTimeout(summaryDebounce.current);
-    summaryDebounce.current = setTimeout(() => { fetchSummary(); }, 350);
-    return () => clearTimeout(summaryDebounce.current);
-  }, [filters]);
+    fetchSummary(filters);
+    return () => {
+      summaryAbortRef.current?.abort();
+    };
+  }, [filters.department, filters.semester, filters.search]);
 
   const fetchDepartmentsSemesters = async () => {
     try {
@@ -328,75 +345,99 @@ const AdminFees = () => {
       ]);
       if (deptRes.data.success) {
         let fetchedDepts = deptRes.data.data;
-        const userStr = localStorage.getItem('adminData');
-        const user = userStr ? JSON.parse(userStr) : null;
-        
-        if (user?.role === 'DepartmentAdmin' && user?.department) {
-           const deptId = typeof user.department === 'string' ? user.department : user.department._id;
-           fetchedDepts = fetchedDepts.filter(d => d._id === deptId);
-           setFilters(prev => ({ ...prev, department: deptId, page: 1 }));
+        if (adminUser?.role === 'DepartmentAdmin' && adminUser?.department) {
+          const deptId = typeof adminUser.department === 'string' ? adminUser.department : adminUser.department._id;
+          fetchedDepts = fetchedDepts.filter(d => d._id === deptId);
+          setPage(1);
+          setFilters(prev => ({ ...prev, department: deptId }));
         }
         setDepartments(fetchedDepts);
       }
-      if (semRes.data.success)  setSemesters(semRes.data.data);
+      if (semRes.data.success) setSemesters(semRes.data.data);
     } catch (err) { console.error(err); }
   };
 
-  const fetchSummary = async () => {
+  const fetchSummary = async (activeFilters = filters) => {
+    summaryAbortRef.current?.abort();
+    const controller = new AbortController();
+    summaryAbortRef.current = controller;
+    const reqId = ++summaryReqIdRef.current;
+
     setSummaryLoading(true);
     try {
       const token  = localStorage.getItem('authToken');
       const params = new URLSearchParams({
-        ...(filters.department && { department: filters.department }),
-        ...(filters.semester   && { semester:   filters.semester   }),
-        ...(filters.search     && { search:     filters.search     }),
+        ...(activeFilters.department && { department: activeFilters.department }),
+        ...(activeFilters.semester   && { semester:   activeFilters.semester   }),
+        ...(activeFilters.search     && { search:     activeFilters.search     }),
       });
       const res = await axios.get(`https://cms-backend-wl7u.onrender.com/api/fees/admin/summary?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
       });
+      if (reqId !== summaryReqIdRef.current) return;
       if (res.data.success) setSummary(res.data);
-    } catch (err) { console.error('Summary fetch error:', err); }
-    finally { setSummaryLoading(false); }
+    } catch (err) {
+      if (axios.isCancel(err) || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
+      console.error('Summary fetch error:', err);
+    } finally {
+      if (reqId === summaryReqIdRef.current) setSummaryLoading(false);
+    }
   };
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (targetPage = page, activeFilters = filters) => {
+    studentsAbortRef.current?.abort();
+    const controller = new AbortController();
+    studentsAbortRef.current = controller;
+    const reqId = ++studentsReqIdRef.current;
+
     setLoading(true);
+    setError('');
     try {
       const token  = localStorage.getItem('authToken');
       const params = new URLSearchParams({
-        page: pagination.page, limit: 10,
-        ...(filters.department && { department: filters.department }),
-        ...(filters.semester   && { semester:   filters.semester   }),
-        ...(filters.search     && { search:     filters.search     }),
+        page: targetPage, limit: 10,
+        ...(activeFilters.department && { department: activeFilters.department }),
+        ...(activeFilters.semester   && { semester:   activeFilters.semester   }),
+        ...(activeFilters.search     && { search:     activeFilters.search     }),
       });
       const res = await axios.get(`https://cms-backend-wl7u.onrender.com/api/fees/admin/semester-wise?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
       });
+      if (reqId !== studentsReqIdRef.current) return;
       if (res.data.success) {
         setStudents(res.data.data);
-        setPagination({ page: res.data.page, total: res.data.total, pages: res.data.pages });
-      } else { setError(res.data.message); }
+        setPaginationMeta({ total: res.data.total, pages: res.data.pages });
+        if (res.data.pages > 0 && targetPage > res.data.pages) {
+          setPage(res.data.pages);
+        }
+      } else {
+        setError(res.data.message);
+      }
     } catch (err) {
+      if (axios.isCancel(err) || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
       console.error(err);
-      setError('Failed to fetch fee information');
-    } finally { setLoading(false); }
+      if (reqId === studentsReqIdRef.current) setError('Failed to fetch fee information');
+    } finally {
+      if (reqId === studentsReqIdRef.current) setLoading(false);
+    }
   };
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
+    setPage(1);
     setFilters(prev => ({ ...prev, [name]: value }));
-    setPagination(prev => ({ ...prev, page: 1 }));
   };
 
   const handleSearchChange = (e) => {
     setSearchInput(e.target.value);
-    setPagination(prev => ({ ...prev, page: 1 }));
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (filterDebounce.current) clearTimeout(filterDebounce.current);
-    setFilters(prev => ({ ...prev, search: searchInput }));
+    setPage(1);
+    setFilters(prev => (prev.search === searchInput ? prev : { ...prev, search: searchInput }));
   };
 
   // ── Compute current filter label for file name / report ──────────────────
@@ -635,11 +676,11 @@ const AdminFees = () => {
             <select
               name="department" value={filters.department} onChange={handleFilterChange}
               className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-              disabled={JSON.parse(localStorage.getItem('adminData'))?.role === 'DepartmentAdmin'}
+              disabled={adminUser?.role === 'DepartmentAdmin'}
             >
-              {JSON.parse(localStorage.getItem('adminData'))?.role === 'DepartmentAdmin' ? (
-                <option value={JSON.parse(localStorage.getItem('adminData'))?.department?._id || JSON.parse(localStorage.getItem('adminData'))?.department || ''}>
-                  {departments.find(d => d._id === (JSON.parse(localStorage.getItem('adminData'))?.department?._id || JSON.parse(localStorage.getItem('adminData'))?.department))?.name || 'Your Department'}
+              {adminUser?.role === 'DepartmentAdmin' ? (
+                <option value={adminUser?.department?._id || adminUser?.department || ''}>
+                  {departments.find(d => d._id === (adminUser?.department?._id || adminUser?.department))?.name || 'Your Department'}
                 </option>
               ) : (
                 <>
@@ -912,25 +953,34 @@ const AdminFees = () => {
             </div>
           </div>
 
-          {pagination.pages > 1 && (
+          {paginationMeta.pages > 1 && (
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between px-4 sm:px-5 py-3.5 flex-wrap gap-3">
-              <p className="text-sm text-slate-500">
-                Showing page <span className="font-semibold text-slate-700">{pagination.page}</span>
-                {' '}of <span className="font-semibold text-slate-700">{pagination.pages}</span>
-                {' '}· <span className="font-semibold text-slate-700">{summary.totalStudents || pagination.total}</span> students total
-              </p>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <p className="text-sm text-slate-500">
+                  Showing page <span className="font-semibold text-slate-700">{page}</span>
+                  {' '}of <span className="font-semibold text-slate-700">{paginationMeta.pages}</span>
+                  {' '}· <span className="font-semibold text-slate-700">{summary.totalStudents || paginationMeta.total}</span> students total
+                </p>
+                {loading && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                    <Loader2 size={12} className="animate-spin" /> Loading page {page}…
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}
-                  disabled={pagination.page === 1}
-                  className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  type="button"
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   <ChevronLeft size={16} /> Prev
                 </button>
                 <button
-                  onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}
-                  disabled={pagination.page === pagination.pages}
-                  className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  type="button"
+                  onClick={() => setPage(p => Math.min(paginationMeta.pages, p + 1))}
+                  disabled={page >= paginationMeta.pages}
+                  className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   Next <ChevronRight size={16} />
                 </button>
