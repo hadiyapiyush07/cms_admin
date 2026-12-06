@@ -1,13 +1,17 @@
 import axios from 'axios';
 import axiosInstance from '../axiosConfig';
 
-const CACHE_TTL_MS = 45 * 1000;
+const CACHE_TTL_MS = 20 * 1000;
 const referenceCache = new Map();
 
-const isCacheableRefUrl = (url = '') => (
-  /\/(departments|semesters)(\/|\?|$)/.test(url) ||
-  /\/subjects(\?|$)/.test(url)
-);
+const isCacheableReadUrl = (url = '') => {
+  if (/\/(fees|auth|next-|profile|dashboard|analytics)/.test(url)) return false;
+  return (
+    /\/(departments|semesters|events|notifications)(\/|\?|$)/.test(url) ||
+    /\/subjects(\?|$)/.test(url) ||
+    /\/admin\/admins(\/|\?|$)/.test(url)
+  );
+};
 
 export const clearApiReferenceCache = () => {
   referenceCache.clear();
@@ -19,7 +23,7 @@ const wrapInstance = (instance) => {
 
   const origGet = instance.get.bind(instance);
   instance.get = async (url, config = {}) => {
-    if (isCacheableRefUrl(url) && !config?.bypassCache) {
+    if (isCacheableReadUrl(url) && !config?.bypassCache) {
       const tokenKey =
         config?.headers?.Authorization ||
         localStorage.getItem('authToken') ||

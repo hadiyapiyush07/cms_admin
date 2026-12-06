@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import * as XLSX from 'xlsx';
 import { Download, UploadCloud, AlertCircle, CheckCircle, FileSpreadsheet, Loader2 } from 'lucide-react';
 
 const StudentBulkUpload = ({ onSuccess }) => {
@@ -29,7 +28,8 @@ const StudentBulkUpload = ({ onSuccess }) => {
     fetchFilters();
   }, []);
 
-  const downloadTemplate = () => {
+  const downloadTemplate = async () => {
+    const XLSX = await import('xlsx');
     const templateData = [{
       name: 'John Doe',
       email: 'johndoe@example.com',
@@ -63,6 +63,7 @@ const StudentBulkUpload = ({ onSuccess }) => {
     const reader = new FileReader();
     reader.onload = async (e) => {
       try {
+        const XLSX = await import('xlsx');
         const data = e.target.result;
         const workbook = XLSX.read(data, { type: 'binary' });
         const sheetName = workbook.SheetNames[0];
